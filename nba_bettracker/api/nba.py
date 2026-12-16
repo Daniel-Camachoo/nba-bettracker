@@ -85,7 +85,7 @@ def coletar_dados_nba():
                             "time": tricode,
                             "timeCasa": time_casa,
                             "placarCasa": placar_casa,
-            "timeFora": time_fora,
+                            "timeFora": time_fora,
                             "placarFora": placar_fora,
                             "quarto": quarto,
                             "emQuadra": em_quadra,
@@ -130,3 +130,4 @@ class handler(BaseHTTPRequestHandler):
             self.send_header("Content-Type", "application/json; charset=utf-8")
             self.end_headers()
             self.wfile.write(erro)
+            
