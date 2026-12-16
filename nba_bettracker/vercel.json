@@ -1,6 +1,10 @@
 {
-  "rewrites": [
-    { "source": "/api/nba", "destination": "/api/nba.py" },
-    { "source": "/(.*)", "destination": "/index.html" }
+  "builds": [
+    { "src": "api/nba.py", "use": "@vercel/python" },
+    { "src": "index.html", "use": "@vercel/static" }
+  ],
+  "routes": [
+    { "src": "/api/nba", "dest": "/api/nba.py" },
+    { "src": "/(.*)", "dest": "/index.html" }
   ]
 }
