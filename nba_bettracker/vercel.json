@@ -1,9 +1,4 @@
 {
-  "functions": {
-    "api/nba.py": {
-      "runtime": "python3.12"
-    }
-  },
   "rewrites": [
     { "source": "/api/nba", "destination": "/api/nba.py" },
     { "source": "/(.*)", "destination": "/index.html" }
