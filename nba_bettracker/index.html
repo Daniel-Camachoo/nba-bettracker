@@ -608,18 +608,30 @@
               if (QUARTOS.includes(infoJogo.quarto)) sel.quarto = infoJogo.quarto;
             }
 
-            if (infoJogador && infoJogador.stats && infoJogador.stats[sel.mercado] !== undefined) {
-              sel.atual = infoJogador.stats[sel.mercado];
-              sel.emQuadra = Boolean(infoJogador.emQuadra);
+            if (infoJogador && infoJogador.stats) {
+              let atualizou = false;
 
-              if (infoJogador.encerrado || sel.quarto === 'FIM') {
-                sel.quarto = 'FIM';
-                sel.emQuadra = false;
-                if (sel.atual < sel.meta) sel.perdida = true;
-              } else if (sel.atual >= sel.meta) {
-                sel.perdida = false;
+              if (sel.mercado === 'Duplo-Duplo') {
+                sel.atual = calcularProgressoDuploDuplo(infoJogador.stats);
+                sel.meta = 2;
+                atualizou = true;
+              } else if (infoJogador.stats[sel.mercado] !== undefined) {
+                sel.atual = infoJogador.stats[sel.mercado];
+                atualizou = true;
               }
-              atualizadosCount++;
+
+              if (atualizou) {
+                sel.emQuadra = Boolean(infoJogador.emQuadra);
+
+                if (infoJogador.encerrado || sel.quarto === 'FIM') {
+                  sel.quarto = 'FIM';
+                  sel.emQuadra = false;
+                  if (sel.atual < sel.meta) sel.perdida = true;
+                } else if (sel.atual >= sel.meta) {
+                  sel.perdida = false;
+                }
+                atualizadosCount++;
+              }
             }
           });
         });
@@ -864,6 +876,7 @@
               <option value="PA (Pts+Ast)" ${mercado === 'PA (Pts+Ast)' ? 'selected' : ''}>Pts + Ast (PA)</option>
               <option value="RA (Reb+Ast)" ${mercado === 'RA (Reb+Ast)' ? 'selected' : ''}>Reb + Ast (RA)</option>
               <option value="PRA (Pts+Reb+Ast)" ${mercado === 'PRA (Pts+Reb+Ast)' ? 'selected' : ''}>PRA (Pts+Reb+Ast)</option>
+              <option value="Duplo-Duplo">Duplo-Duplo</option>
             </select>
           </div>
           <div class="sm:col-span-2 flex items-end gap-1.5">
@@ -996,6 +1009,10 @@
       const temReb = linhaNorm.includes('reb') || linhaNorm.includes('rebound');
       const temAst = linhaNorm.includes('ast') || linhaNorm.includes('assist');
 
+      if (/duplo[\s\-]?duplo|double[\s\-]?double|\bdd\b/.test(linhaNorm)) {
+  return 'Duplo-Duplo';
+}
+
       if (linhaNorm.includes('pra') || (temPts && temReb && temAst)) return 'PRA (Pts+Reb+Ast)';
       if ((temPts && temReb) || linhaNorm.includes('pts + reb') || linhaNorm.includes('pts+reb')) return 'PR (Pts+Reb)';
       if ((temPts && temAst) || linhaNorm.includes('pts + ast') || linhaNorm.includes('pts+ast')) return 'PA (Pts+Ast)';
@@ -1009,6 +1026,15 @@
       ) return 'Cestas de 3';
       if (temPts) return 'Pontos';
       return null;
+    }
+
+    function calcularProgressoDuploDuplo(stats) {
+      const categorias = [
+        Number(stats?.pontos || 0),
+        Number(stats?.rebotes || 0),
+        Number(stats?.assistencias || 0)
+      ];
+      return categorias.filter(v => v >= 10).length;
     }
 
     function extrairJogoDoTexto(texto) {
@@ -1055,7 +1081,7 @@
       return numeros.length > 0 ? Math.ceil(numeros[0]) : '';
     }
 
-   function limparNomeJogadorDaLinha(linha) {
+    function limparNomeJogadorDaLinha(linha) {
       let limpo = (linha || '')
         .replace(/^[•●○◦▪▸►\-–—*+~_"'éêeÉoO®©]+\s+/, '')
         .replace(/^[•●○◦▪▸►\-–—]+\s*/, '')
@@ -1191,17 +1217,20 @@
         const mercado =
           detectarMercadoNaLinha(normalizarTexto(linhaAnterior)) ||
           detectarMercadoNaLinha(linhaNorm) ||
+          
           detectarMercadoNaLinha(normalizarTexto(linhaSeguinte)) ||
           detectarMercadoNaLinha(normalizarTexto(linhaMais2)) ||
           'Pontos';
 
         // Prioriza a linha seguinte se ela tiver "mais/menos" (caso Betaro: "(ORL) mais 5,5")
-        const meta =
-          (/\b(?:mais|menos|over|under)\b/i.test(linhaSeguinte) ? extrairMetaDoBloco(linhaSeguinte) : '') ||
-          extrairMetaDoBloco(linha) ||
-          extrairMetaDoBloco(linhaSeguinte) ||
-          extrairMetaDoBloco(linhaAnterior);
-
+      const meta = mercado === 'Duplo-Duplo'
+          ? '2'
+          : (
+              (/\b(?:mais|menos|over|under)\b/i.test(linhaSeguinte) ? extrairMetaDoBloco(linhaSeguinte) : '') ||
+              extrairMetaDoBloco(linha) ||
+              extrairMetaDoBloco(linhaSeguinte) ||
+              extrairMetaDoBloco(linhaAnterior)
+            );
         // Permite múltiplos mercados do mesmo jogador (ex: Cooper Flagg Pontos + Rebotes)
         const chaveUnica = `${normalizarTexto(nomeFinal)}|${mercado}|${meta}`;
         if (selecoesUsadas.has(chaveUnica)) return;
@@ -1217,6 +1246,7 @@
 
       return { casa, valor, odd, selecoes };
     }
+
     function aplicarDadosOCRNoFormulario(extraido) {
       if (extraido.casa) document.getElementById('input-casa').value = extraido.casa;
       if (extraido.valor !== '') document.getElementById('input-valor').value = extraido.valor;
