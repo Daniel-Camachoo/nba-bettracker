@@ -1055,8 +1055,9 @@
       return numeros.length > 0 ? Math.ceil(numeros[0]) : '';
     }
 
-    function limparNomeJogadorDaLinha(linha) {
+   function limparNomeJogadorDaLinha(linha) {
       let limpo = (linha || '')
+        .replace(/^[•●○◦▪▸►\-–—*+~_"'éêeÉoO®©]+\s+/, '')
         .replace(/^[•●○◦▪▸►\-–—]+\s*/, '')
         .replace(/\s*\([A-Z]{2,4}\).*$/i, '')
         .replace(/\s+(?:mais|menos|over|under|acima|abaixo)\b.*$/i, '')
@@ -1064,14 +1065,15 @@
         .trim();
 
       if (limpo.length < 4 || limpo.length > 40) return '';
-      if (/\d|r\$|@|http|www/i.test(limpo)) return '';
+      if (/\d|r\$|@|http|www|\.(?:com|br|io|xin|xyz|bet|net)\b/i.test(limpo)) return '';
 
       const norm = normalizarTexto(limpo);
       const bloqueados = [
         'simples', 'multipla', 'aberto', 'encerrado', 'resolvido',
-        'cotacoes', 'valor total', 'ganho possivel', 'criar aposta',
-        'pontos', 'rebotes', 'assistencias', 'cestas de 3',
-        'incluindo prorrogacao', 'ao vivo'
+        'cotacoes', 'valor total', 'ganho possivel', 'ganhos potenciais',
+        'criar aposta', 'aposta', 'pontos', 'rebotes', 'assistencias',
+        'cestas de 3', 'incluindo prorrogacao', 'ao vivo',
+        'betaro', 'betarobet', '99play', 'br365', 'bet365', 'superbet', 'betano'
       ];
       if (bloqueados.some(b => norm.includes(b))) return '';
 
@@ -1082,9 +1084,10 @@
       );
       if (ehTimeNBA) return '';
 
+      if (limpo.split(/\s+/).length < 2) return '';
+
       return limpo;
     }
-
     function interpretarTextoBilheteOCR(texto) {
       const linhas = texto.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
       const textoNorm = normalizarTexto(texto);
@@ -1151,16 +1154,18 @@
           .filter(n => n > 1.01 && n < 500);
         if (decimais.length > 0) odd = decimais[decimais.length - 1];
       }
+
       let jogoCorrente = extrairJogoDoTexto(linhas.slice(0, 6).join(' ')) || '';
       const selecoes = [];
       const selecoesUsadas = new Set();
 
-     linhas.forEach((linha, idx) => {
+      linhas.forEach((linha, idx) => {
         if (linha.includes('...') || /©|®|™/.test(linha)) return;
 
         const linhaNorm = normalizarTexto(linha);
         const linhaAnterior = linhas[idx - 1] || '';
         const linhaSeguinte = linhas[idx + 1] || '';
+        const linhaMais2 = linhas[idx + 2] || '';
 
         const parVizinho = [linha, linhaSeguinte].join(' ');
         const jogoDetectado = extrairJogoDoTexto(parVizinho) || extrairJogoDoTexto(linha);
@@ -1182,14 +1187,17 @@
         const nomeFinal = jogadorCatalogo ? jogadorCatalogo.jogador : limparNomeJogadorDaLinha(linha);
         if (!nomeFinal) return;
 
-        // O mercado na 99play vem na linha de CIMA; a meta na própria linha (ou de baixo se quebrar linha)
+        // Busca o mercado na linha de cima (99play), na própria linha, ou até 2 linhas abaixo (Betaro)
         const mercado =
           detectarMercadoNaLinha(normalizarTexto(linhaAnterior)) ||
           detectarMercadoNaLinha(linhaNorm) ||
           detectarMercadoNaLinha(normalizarTexto(linhaSeguinte)) ||
+          detectarMercadoNaLinha(normalizarTexto(linhaMais2)) ||
           'Pontos';
 
+        // Prioriza a linha seguinte se ela tiver "mais/menos" (caso Betaro: "(ORL) mais 5,5")
         const meta =
+          (/\b(?:mais|menos|over|under)\b/i.test(linhaSeguinte) ? extrairMetaDoBloco(linhaSeguinte) : '') ||
           extrairMetaDoBloco(linha) ||
           extrairMetaDoBloco(linhaSeguinte) ||
           extrairMetaDoBloco(linhaAnterior);
@@ -1209,7 +1217,6 @@
 
       return { casa, valor, odd, selecoes };
     }
-
     function aplicarDadosOCRNoFormulario(extraido) {
       if (extraido.casa) document.getElementById('input-casa').value = extraido.casa;
       if (extraido.valor !== '') document.getElementById('input-valor').value = extraido.valor;
