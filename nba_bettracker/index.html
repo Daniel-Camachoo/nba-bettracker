@@ -93,9 +93,17 @@
           class="tab-btn px-3 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-medium text-slate-300 hover:bg-slate-800 transition whitespace-nowrap">
           ➕ Novo Bilhete
         </button>
+        <button id="tab-btn-apostas" onclick="mudarAba('apostas')"
+          class="tab-btn px-3 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-medium text-slate-300 hover:bg-slate-800 transition whitespace-nowrap">
+          🧾 Apostas
+        </button>
         <button id="tab-btn-historico" onclick="mudarAba('historico')"
           class="tab-btn px-3 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-medium text-slate-300 hover:bg-slate-800 transition whitespace-nowrap">
           📊 Histórico
+        </button>
+        <button id="tab-btn-jogos" onclick="mudarAba('jogos')"
+          class="tab-btn px-3 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-medium text-slate-300 hover:bg-slate-800 transition whitespace-nowrap">
+          📅 Jogos do Dia
         </button>
       </nav>
     </div>
@@ -235,27 +243,11 @@
     <!-- -------------------------------------------------------------------
          ABA 3: HISTÓRICO & EVOLUÇÃO DA BANCA
     -------------------------------------------------------------------- -->
-    <section id="aba-historico" class="hidden space-y-5 sm:space-y-6">
-      
-      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-5">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
-          <div>
-            <h2 class="text-sm sm:text-base font-bold text-white">📈 Evolução da Banca</h2>
-            <p class="text-xs text-slate-400">Banca inicial de referência: R$ 1.000,00</p>
-          </div>
-          <div class="flex gap-2 text-xs">
-            <span class="px-2.5 py-1 rounded-lg bg-emerald-500/15 text-emerald-400 font-semibold" id="resumo-greens">0 Greens</span>
-            <span class="px-2.5 py-1 rounded-lg bg-rose-500/15 text-rose-400 font-semibold" id="resumo-reds">0 Reds</span>
-          </div>
-        </div>
-        <div class="h-60 sm:h-64 w-full">
-          <canvas id="grafico-banca"></canvas>
-        </div>
-      </div>
-
+    <!-- ABA 3: APOSTAS (LISTA SEM GRÁFICO + FILTRO DE DATA) -->
+    <section id="aba-apostas" class="hidden space-y-5">
       <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-5 space-y-4">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <h2 class="text-sm sm:text-base font-bold text-white">🧾 Registro de Bilhetes</h2>
+          <h2 class="text-sm sm:text-base font-bold text-white">🧾 Apostas</h2>
           <div class="flex gap-1.5 overflow-x-auto no-scrollbar">
             <button onclick="filtrarHistorico('TODOS', this)" class="filtro-hist-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-700 text-white whitespace-nowrap">Todos</button>
             <button onclick="filtrarHistorico('PENDENTE', this)" class="filtro-hist-btn px-3 py-1.5 rounded-lg text-xs font-medium text-slate-400 hover:bg-slate-800 whitespace-nowrap">Pendentes</button>
@@ -265,11 +257,107 @@
           </div>
         </div>
 
-        <div id="lista-historico" class="space-y-3">
+        <!-- Filtro de Período (Apostas) -->
+        <div class="flex flex-wrap items-center gap-2 pt-2 border-t border-slate-800">
+          <div class="flex gap-1.5 overflow-x-auto no-scrollbar">
+            <button onclick="mudarPeriodo('TUDO')" class="periodo-btn px-2.5 py-1 rounded-lg text-xs font-semibold bg-emerald-500 text-slate-950" data-periodo="TUDO">Tudo</button>
+            <button onclick="mudarPeriodo('HOJE')" class="periodo-btn px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-800 text-slate-300" data-periodo="HOJE">Hoje</button>
+            <button onclick="mudarPeriodo('SEMANA')" class="periodo-btn px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-800 text-slate-300" data-periodo="SEMANA">7 dias</button>
+            <button onclick="mudarPeriodo('MES')" class="periodo-btn px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-800 text-slate-300" data-periodo="MES">Mês</button>
+            <button onclick="mudarPeriodo('ANO')" class="periodo-btn px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-800 text-slate-300" data-periodo="ANO">Ano</button>
+          </div>
+          <div class="flex items-center gap-1.5 text-xs text-slate-400">
+            <input type="date" id="data-inicio-apostas" onchange="aplicarIntervaloDatas('apostas')" class="bg-slate-950 border border-slate-700 rounded-lg px-2 py-1 text-xs text-white" />
+            <span>até</span>
+            <input type="date" id="data-fim-apostas" onchange="aplicarIntervaloDatas('apostas')" class="bg-slate-950 border border-slate-700 rounded-lg px-2 py-1 text-xs text-white" />
+          </div>
+        </div>
+
+        <div id="lista-historico" class="space-y-3"></div>
+      </div>
+    </section>
+
+    <!-- ABA 4: HISTÓRICO (BANCA EDITÁVEL, KPIs E GRÁFICO) -->
+    <section id="aba-historico" class="hidden space-y-5">
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-5 space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h2 class="text-sm sm:text-base font-bold text-white">📊 Histórico & Desempenho</h2>
+            <p class="text-xs text-slate-400">Se deixar a Banca Inicial vazia ou 0, o sistema usa o Total Apostado como base.</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <label for="input-banca-inicial" class="text-xs text-slate-400 whitespace-nowrap">Banca Inicial (R$):</label>
+            <input type="number" step="0.01" min="0" id="input-banca-inicial" placeholder="Auto (Total)"
+              onchange="salvarBancaInicial(this.value)"
+              class="w-32 bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs font-bold text-white focus:outline-none focus:border-emerald-500" />
+          </div>
+        </div>
+
+        <!-- Filtro de Período (Histórico) -->
+        <div class="flex flex-wrap items-center gap-2 pt-2 border-t border-slate-800">
+          <div class="flex gap-1.5 overflow-x-auto no-scrollbar">
+            <button onclick="mudarPeriodo('TUDO')" class="periodo-btn px-2.5 py-1 rounded-lg text-xs font-semibold bg-emerald-500 text-slate-950" data-periodo="TUDO">Tudo</button>
+            <button onclick="mudarPeriodo('HOJE')" class="periodo-btn px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-800 text-slate-300" data-periodo="HOJE">Hoje</button>
+            <button onclick="mudarPeriodo('SEMANA')" class="periodo-btn px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-800 text-slate-300" data-periodo="SEMANA">7 dias</button>
+            <button onclick="mudarPeriodo('MES')" class="periodo-btn px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-800 text-slate-300" data-periodo="MES">Mês</button>
+            <button onclick="mudarPeriodo('ANO')" class="periodo-btn px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-800 text-slate-300" data-periodo="ANO">Ano</button>
+          </div>
+          <div class="flex items-center gap-1.5 text-xs text-slate-400">
+            <input type="date" id="data-inicio-hist" onchange="aplicarIntervaloDatas('hist')" class="bg-slate-950 border border-slate-700 rounded-lg px-2 py-1 text-xs text-white" />
+            <span>até</span>
+            <input type="date" id="data-fim-hist" onchange="aplicarIntervaloDatas('hist')" class="bg-slate-950 border border-slate-700 rounded-lg px-2 py-1 text-xs text-white" />
+          </div>
+        </div>
+
+        <!-- Cards de Resumo -->
+        <div class="grid grid-cols-2 sm:grid-cols-5 gap-2.5">
+          <div class="bg-slate-950 border border-slate-800 rounded-xl p-3">
+            <span class="block text-[11px] text-slate-400">Banca Inicial</span>
+            <span id="hist-banca-inicial" class="text-sm font-bold text-white">R$ 0,00</span>
+          </div>
+          <div class="bg-slate-950 border border-slate-800 rounded-xl p-3">
+            <span class="block text-[11px] text-slate-400">Banca Atual</span>
+            <span id="hist-banca-atual" class="text-sm font-bold text-white">R$ 0,00</span>
+          </div>
+          <div class="bg-slate-950 border border-slate-800 rounded-xl p-3">
+            <span class="block text-[11px] text-slate-400">Total Apostado</span>
+            <span id="hist-total-apostado" class="text-sm font-bold text-sky-400">R$ 0,00</span>
+          </div>
+          <div class="bg-slate-950 border border-slate-800 rounded-xl p-3">
+            <span class="block text-[11px] text-slate-400">Lucro</span>
+            <span id="hist-lucro" class="text-sm font-bold text-emerald-400">R$ 0,00</span>
+          </div>
+          <div class="bg-slate-950 border border-slate-800 rounded-xl p-3 col-span-2 sm:col-span-1">
+            <span class="block text-[11px] text-slate-400">ROI</span>
+            <span id="hist-roi" class="text-sm font-bold text-sky-400">0,0%</span>
+          </div>
+        </div>
+
+        <div class="flex gap-2 text-xs">
+          <span class="px-2.5 py-1 rounded-lg bg-emerald-500/15 text-emerald-400 font-semibold" id="resumo-greens">0 Greens</span>
+          <span class="px-2.5 py-1 rounded-lg bg-rose-500/15 text-rose-400 font-semibold" id="resumo-reds">0 Reds</span>
+          <span class="px-2.5 py-1 rounded-lg bg-slate-700/50 text-slate-300 font-semibold" id="resumo-push">0 Push</span>
+        </div>
+
+        <div class="h-60 sm:h-64 w-full">
+          <canvas id="grafico-banca"></canvas>
         </div>
       </div>
     </section>
 
+    <!-- ABA 5: JOGOS DO DIA (ESPN) -->
+    <section id="aba-jogos" class="hidden space-y-4">
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-5 flex items-center justify-between gap-3">
+        <div>
+          <h2 class="text-sm sm:text-base font-bold text-white">📅 Jogos do Dia (NBA)</h2>
+          <p id="status-jogos-dia" class="text-xs text-slate-400">Clique em atualizar para carregar os placares da ESPN.</p>
+        </div>
+        <button onclick="buscarDadosReaisJSON()" class="px-3.5 py-2 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold text-xs transition">
+          Atualizar
+        </button>
+      </div>
+      <div id="lista-jogos-dia" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+    </section>
   </main>
 <!-- Modal de Edição de Bilhete -->
   <div id="modal-editar-bilhete" class="fixed inset-0 z-50 hidden bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
@@ -387,104 +475,16 @@
 
     let catalogoJogadores = [...CATALOGO_BASE_JOGADORES];
 
-    const DADOS_INICIAIS = [
-      {
-        id: 'b4',
-        numero: 4,
-        casa: 'Bet365',
-        data: '16/12/2026',
-        hora: '21:30',
-        valor: 50.00,
-        odd: 3.80,
-        status: 'PENDENTE',
-        selecoes: [
-          {
-            jogador: 'Giannis Antetokounmpo',
-            timeCasa: 'MIL', placarCasa: 88, timeFora: 'BOS', placarFora: 85,
-            mercado: 'Pontos', meta: 30, atual: 26, quarto: '3º Q', emQuadra: true, perdida: false
-          },
-          {
-            jogador: 'Stephen Curry',
-            timeCasa: 'GSW', placarCasa: 94, timeFora: 'DAL', placarFora: 71,
-            mercado: 'Cestas de 3', meta: 4, atual: 4, quarto: '3º Q', emQuadra: false, perdida: false
-          },
-          {
-            jogador: 'Alperen Şengün',
-            timeCasa: 'HOU', placarCasa: 79, timeFora: 'MEM', placarFora: 82,
-            mercado: 'Rebotes', meta: 10, atual: 8, quarto: '3º Q', emQuadra: true, perdida: false
-          },
-          {
-            jogador: 'Austin Reaves',
-            timeCasa: 'LAL', placarCasa: 101, timeFora: 'PHX', placarFora: 99,
-            mercado: 'Assistências', meta: 6, atual: 5, quarto: '4º Q', emQuadra: true, perdida: false
-          }
-        ]
-      },
-      {
-        id: 'b3',
-        numero: 3,
-        casa: 'Superbet',
-        data: '16/12/2026',
-        hora: '22:00',
-        valor: 40.00,
-        odd: 2.65,
-        status: 'PENDENTE',
-        selecoes: [
-          {
-            jogador: 'Devin Booker',
-            timeCasa: 'LAL', placarCasa: 101, timeFora: 'PHX', placarFora: 99,
-            mercado: 'Pontos', meta: 25, atual: 19, quarto: '4º Q', emQuadra: true, perdida: false
-          },
-          {
-            jogador: 'Anthony Davis',
-            timeCasa: 'LAL', placarCasa: 101, timeFora: 'PHX', placarFora: 99,
-            mercado: 'Rebotes', meta: 12, atual: 11, quarto: '4º Q', emQuadra: true, perdida: false
-          }
-        ]
-      },
-      {
-        id: 'b2',
-        numero: 2,
-        casa: 'Betano',
-        data: '15/12/2026',
-        hora: '21:00',
-        valor: 60.00,
-        odd: 2.40,
-        status: 'GREEN',
-        selecoes: [
-          {
-            jogador: 'Scottie Barnes',
-            timeCasa: 'TOR', placarCasa: 114, timeFora: 'CLE', placarFora: 109,
-            mercado: 'PRA (Pts+Reb+Ast)', meta: 35, atual: 38, quarto: 'FIM', emQuadra: false, perdida: false
-          },
-          {
-            jogador: 'Julius Randle',
-            timeCasa: 'MIN', placarCasa: 118, timeFora: 'SAC', placarFora: 112,
-            mercado: 'Pontos', meta: 20, atual: 22, quarto: 'FIM', emQuadra: false, perdida: false
-          }
-        ]
-      },
-      {
-        id: 'b1',
-        numero: 1,
-        casa: 'Bet365',
-        data: '15/12/2026',
-        hora: '20:30',
-        valor: 30.00,
-        odd: 4.50,
-        status: 'RED',
-        selecoes: [
-          {
-            jogador: 'Karl-Anthony Towns',
-            timeCasa: 'NYK', placarCasa: 124, timeFora: 'BKN', placarFora: 96,
-            mercado: 'Rebotes', meta: 12, atual: 9, quarto: 'FIM', emQuadra: false, perdida: true
-          }
-        ]
-      }
-    ];
+    const DADOS_INICIAIS = [];
 
     let bilhetes = [];
     let filtroHistoricoAtual = 'TODOS';
+    const BANCA_KEY = 'nba_bettracker_banca_inicial';
+    let bancaInicialConfig = localStorage.getItem(BANCA_KEY);
+    let filtroPeriodoAtual = 'TUDO';
+    let dataInicioFiltro = '';
+    let dataFimFiltro = '';
+    let jogosDoDiaCache = [];
     let chartBancaInstance = null;
 
     function carregarDados() {
@@ -588,6 +588,8 @@
         mesclarCatalogoComJSON(payload);
         const jogadoresJSON = payload.jogadores || {};
         const jogosJSON = payload.jogos || [];
+        jogosDoDiaCache = jogosJSON;
+        renderizarJogosDoDia();
 
         const mapaJogos = {};
         jogosJSON.forEach(j => {
@@ -660,57 +662,6 @@
           mostrarToast('⚠️ Rode "python buscar_nba.py" no terminal e abra via Live Server.');
         }
       }
-    }
-
-    function mudarAba(nomeAba) {
-      ['aovivo', 'novo', 'historico'].forEach(aba => {
-        document.getElementById(`aba-${aba}`).classList.add('hidden');
-        const btn = document.getElementById(`tab-btn-${aba}`);
-        btn.classList.remove('bg-emerald-500', 'text-slate-950', 'font-semibold');
-        btn.classList.add('text-slate-300', 'font-medium');
-      });
-
-      document.getElementById(`aba-${nomeAba}`).classList.remove('hidden');
-      const ativo = document.getElementById(`tab-btn-${nomeAba}`);
-      ativo.classList.add('bg-emerald-500', 'text-slate-950', 'font-semibold');
-      ativo.classList.remove('text-slate-300', 'font-medium');
-
-      if (nomeAba === 'historico') {
-        renderizarGraficoBanca();
-      }
-    }
-
-    function atualizarKPIs() {
-      let lucroLiquido = 0;
-      let totalInvestidoEncerrado = 0;
-      let pendentesCount = 0;
-
-      bilhetes.forEach(b => {
-        if (b.status === 'PENDENTE') {
-          pendentesCount++;
-        } else if (b.status === 'GREEN') {
-          lucroLiquido += (b.valor * b.odd) - b.valor;
-          totalInvestidoEncerrado += b.valor;
-        } else if (b.status === 'RED') {
-          lucroLiquido -= b.valor;
-          totalInvestidoEncerrado += b.valor;
-        }
-      });
-
-      const bancaAtual = BANCA_INICIAL + lucroLiquido;
-      const roi = totalInvestidoEncerrado > 0 ? (lucroLiquido / totalInvestidoEncerrado) * 100 : 0;
-
-      document.getElementById('kpi-banca').textContent = formatarMoeda(bancaAtual);
-      
-      const elLucro = document.getElementById('kpi-lucro');
-      elLucro.textContent = (lucroLiquido >= 0 ? '+' : '') + formatarMoeda(lucroLiquido);
-      elLucro.className = `text-xs sm:text-base font-bold whitespace-nowrap ${lucroLiquido >= 0 ? 'text-emerald-400' : 'text-rose-400'}`;
-
-      const elRoi = document.getElementById('kpi-roi');
-      elRoi.textContent = `${roi >= 0 ? '+' : ''}${roi.toFixed(1)}%`;
-      elRoi.className = `text-xs sm:text-base font-bold whitespace-nowrap ${roi >= 0 ? 'text-sky-400' : 'text-rose-400'}`;
-
-      document.getElementById('badge-pendentes').textContent = pendentesCount;
     }
 
     function renderizarPainelAoVivo() {
@@ -1490,15 +1441,167 @@
       renderizarHistorico();
     }
 
+    function parseDataBR(dataStr) {
+      if (!dataStr) return null;
+      const [d, m, a] = dataStr.split('/').map(Number);
+      if (!d || !m || !a) return null;
+      return new Date(a, m - 1, d);
+    }
+
+    function filtrarPorPeriodo(lista) {
+      const hoje = new Date();
+      hoje.setHours(0, 0, 0, 0);
+
+      return lista.filter(b => {
+        const dt = parseDataBR(b.data);
+        if (!dt) return true;
+        dt.setHours(0, 0, 0, 0);
+
+        if (filtroPeriodoAtual === 'HOJE') return dt.getTime() === hoje.getTime();
+        if (filtroPeriodoAtual === 'SEMANA') {
+          const lim = new Date(hoje);
+          lim.setDate(hoje.getDate() - 6);
+          return dt >= lim && dt <= hoje;
+        }
+        if (filtroPeriodoAtual === 'MES') {
+          return dt.getMonth() === hoje.getMonth() && dt.getFullYear() === hoje.getFullYear();
+        }
+        if (filtroPeriodoAtual === 'ANO') {
+          return dt.getFullYear() === hoje.getFullYear();
+        }
+        if (filtroPeriodoAtual === 'INTERVALO') {
+          if (dataInicioFiltro) {
+            const ini = new Date(dataInicioFiltro + 'T00:00:00');
+            if (dt < ini) return false;
+          }
+          if (dataFimFiltro) {
+            const fim = new Date(dataFimFiltro + 'T00:00:00');
+            if (dt > fim) return false;
+          }
+        }
+        return true;
+      });
+    }
+
+    function mudarPeriodo(periodo) {
+      filtroPeriodoAtual = periodo;
+      document.querySelectorAll('.periodo-btn').forEach(btn => {
+        const ativo = btn.dataset.periodo === periodo;
+        btn.classList.toggle('bg-emerald-500', ativo);
+        btn.classList.toggle('text-slate-950', ativo);
+        btn.classList.toggle('font-semibold', ativo);
+        btn.classList.toggle('bg-slate-800', !ativo);
+        btn.classList.toggle('text-slate-300', !ativo);
+      });
+      renderizarHistorico();
+      renderizarGraficoBanca();
+    }
+
+    function aplicarIntervaloDatas(origem) {
+      const ini = document.getElementById(origem === 'apostas' ? 'data-inicio-apostas' : 'data-inicio-hist').value;
+      const fim = document.getElementById(origem === 'apostas' ? 'data-fim-apostas' : 'data-fim-hist').value;
+      dataInicioFiltro = ini;
+      dataFimFiltro = fim;
+      document.getElementById('data-inicio-apostas').value = ini;
+      document.getElementById('data-fim-apostas').value = fim;
+      document.getElementById('data-inicio-hist').value = ini;
+      document.getElementById('data-fim-hist').value = fim;
+      mudarPeriodo('INTERVALO');
+    }
+
+    function salvarBancaInicial(val) {
+      const num = parseFloat(val);
+      if (isNaN(num) || num <= 0) {
+        bancaInicialConfig = null;
+        localStorage.removeItem(BANCA_KEY);
+      } else {
+        bancaInicialConfig = String(num);
+        localStorage.setItem(BANCA_KEY, bancaInicialConfig);
+      }
+      atualizarKPIs();
+      renderizarGraficoBanca();
+    }
+
+    function calcularMetricas(lista) {
+      let lucro = 0;
+      let totalApostado = 0;
+      let greens = 0, reds = 0, push = 0;
+
+      lista.forEach(b => {
+        if (b.status === 'GREEN') {
+          lucro += (b.valor * b.odd) - b.valor;
+          totalApostado += b.valor;
+          greens++;
+        } else if (b.status === 'RED') {
+          lucro -= b.valor;
+          totalApostado += b.valor;
+          reds++;
+        } else if (b.status === 'PUSH') {
+          push++;
+        }
+      });
+
+      const bancaRef = (bancaInicialConfig && parseFloat(bancaInicialConfig) > 0)
+        ? parseFloat(bancaInicialConfig)
+        : totalApostado;
+      const bancaAtual = bancaRef + lucro;
+      const roi = totalApostado > 0 ? (lucro / totalApostado) * 100 : 0;
+
+      return { bancaRef, bancaAtual, totalApostado, lucro, roi, greens, reds, push };
+    }
+
+    function mudarAba(nomeAba) {
+      ['aovivo', 'novo', 'apostas', 'historico', 'jogos'].forEach(aba => {
+        const el = document.getElementById(`aba-${aba}`);
+        if (el) el.classList.add('hidden');
+        const btn = document.getElementById(`tab-btn-${aba}`);
+        if (btn) {
+          btn.classList.remove('bg-emerald-500', 'text-slate-950', 'font-semibold');
+          btn.classList.add('text-slate-300', 'font-medium');
+        }
+      });
+
+      document.getElementById(`aba-${nomeAba}`).classList.remove('hidden');
+      const ativo = document.getElementById(`tab-btn-${nomeAba}`);
+      ativo.classList.add('bg-emerald-500', 'text-slate-950', 'font-semibold');
+      ativo.classList.remove('text-slate-300', 'font-medium');
+
+      if (nomeAba === 'historico') {
+        const inp = document.getElementById('input-banca-inicial');
+        if (inp) inp.value = bancaInicialConfig || '';
+        renderizarGraficoBanca();
+      }
+      if (nomeAba === 'jogos') {
+        renderizarJogosDoDia();
+      }
+    }
+
+    function atualizarKPIs() {
+      const m = calcularMetricas(bilhetes);
+      const pendentesCount = bilhetes.filter(b => b.status === 'PENDENTE').length;
+
+      document.getElementById('kpi-banca').textContent = formatarMoeda(m.bancaAtual);
+
+      const elLucro = document.getElementById('kpi-lucro');
+      elLucro.textContent = (m.lucro >= 0 ? '+' : '') + formatarMoeda(m.lucro);
+      elLucro.className = `text-xs sm:text-base font-bold whitespace-nowrap ${m.lucro >= 0 ? 'text-emerald-400' : 'text-rose-400'}`;
+
+      const elRoi = document.getElementById('kpi-roi');
+      elRoi.textContent = `${m.roi >= 0 ? '+' : ''}${m.roi.toFixed(1)}%`;
+      elRoi.className = `text-xs sm:text-base font-bold whitespace-nowrap ${m.roi >= 0 ? 'text-sky-400' : 'text-rose-400'}`;
+
+      document.getElementById('badge-pendentes').textContent = pendentesCount;
+    }
+
     function renderizarHistorico() {
       const container = document.getElementById('lista-historico');
-      const greens = bilhetes.filter(b => b.status === 'GREEN').length;
-      const reds = bilhetes.filter(b => b.status === 'RED').length;
+      const filtrados = filtrarPorPeriodo(bilhetes)
+        .filter(b => filtroHistoricoAtual === 'TODOS' || b.status === filtroHistoricoAtual);
 
-      document.getElementById('resumo-greens').textContent = `${greens} Greens`;
-      document.getElementById('resumo-reds').textContent = `${reds} Reds`;
-
-      const filtrados = bilhetes.filter(b => filtroHistoricoAtual === 'TODOS' || b.status === filtroHistoricoAtual);
+      if (filtrados.length === 0) {
+        container.innerHTML = `<p class="text-xs text-slate-400 py-4 text-center">Nenhuma aposta encontrada para este filtro.</p>`;
+        return;
+      }
 
       container.innerHTML = filtrados.map(b => {
         let badge = '';
@@ -1514,7 +1617,7 @@
         } else if (b.status === 'PUSH') {
           badge = `<span class="px-2.5 py-1 rounded-lg text-xs font-bold bg-slate-700/60 text-slate-200 border border-slate-600">PUSH</span>`;
           valorImpacto = `<span class="text-sm font-bold text-slate-300">R$ 0,00</span>`;
-        }  else {
+        } else {
           badge = `<span class="px-2.5 py-1 rounded-lg text-xs font-bold bg-amber-500/15 text-amber-400 border border-amber-500/30">PENDENTE</span>`;
           valorImpacto = `<span class="text-xs text-slate-400">Aposta: ${formatarMoeda(b.valor)}</span>`;
         }
@@ -1551,33 +1654,47 @@
     }
 
     function renderizarGraficoBanca() {
+      const filtrados = filtrarPorPeriodo(bilhetes);
+      const m = calcularMetricas(filtrados);
+
+      document.getElementById('hist-banca-inicial').textContent = formatarMoeda(m.bancaRef);
+      document.getElementById('hist-banca-atual').textContent = formatarMoeda(m.bancaAtual);
+      document.getElementById('hist-total-apostado').textContent = formatarMoeda(m.totalApostado);
+
+      const elLucro = document.getElementById('hist-lucro');
+      elLucro.textContent = (m.lucro >= 0 ? '+' : '') + formatarMoeda(m.lucro);
+      elLucro.className = `text-sm font-bold ${m.lucro >= 0 ? 'text-emerald-400' : 'text-rose-400'}`;
+
+      const elRoi = document.getElementById('hist-roi');
+      elRoi.textContent = `${m.roi >= 0 ? '+' : ''}${m.roi.toFixed(1)}%`;
+      elRoi.className = `text-sm font-bold ${m.roi >= 0 ? 'text-sky-400' : 'text-rose-400'}`;
+
+      document.getElementById('resumo-greens').textContent = `${m.greens} Greens`;
+      document.getElementById('resumo-reds').textContent = `${m.reds} Reds`;
+      document.getElementById('resumo-push').textContent = `${m.push} Push`;
+
       const ctx = document.getElementById('grafico-banca').getContext('2d');
-      const encerrados = [...bilhetes].reverse().filter(b => b.status === 'GREEN' || b.status === 'RED');
-      
-      let saldoAcumulado = BANCA_INICIAL;
+      const encerrados = [...filtrados].reverse().filter(b => b.status === 'GREEN' || b.status === 'RED');
+
+      let saldoAcumulado = m.bancaRef;
       const labels = ['Início'];
       const pontos = [saldoAcumulado];
 
       encerrados.forEach(b => {
-        if (b.status === 'GREEN') {
-          saldoAcumulado += (b.valor * b.odd) - b.valor;
-        } else {
-          saldoAcumulado -= b.valor;
-        }
-        labels.push(`Bilhete #${b.numero}`);
+        if (b.status === 'GREEN') saldoAcumulado += (b.valor * b.odd) - b.valor;
+        else saldoAcumulado -= b.valor;
+        labels.push(`#${b.numero}`);
         pontos.push(Number(saldoAcumulado.toFixed(2)));
       });
 
-      if (chartBancaInstance) {
-        chartBancaInstance.destroy();
-      }
+      if (chartBancaInstance) chartBancaInstance.destroy();
 
       chartBancaInstance = new Chart(ctx, {
         type: 'line',
         data: {
           labels,
           datasets: [{
-            label: 'Saldo da Banca (R$)',
+            label: 'Saldo (R$)',
             data: pontos,
             borderColor: '#10b981',
             backgroundColor: 'rgba(16, 185, 129, 0.12)',
@@ -1600,6 +1717,42 @@
       });
     }
 
+    function renderizarJogosDoDia() {
+      const container = document.getElementById('lista-jogos-dia');
+      const statusEl = document.getElementById('status-jogos-dia');
+      if (!container) return;
+
+      if (!jogosDoDiaCache || jogosDoDiaCache.length === 0) {
+        container.innerHTML = `<p class="text-xs text-slate-400 col-span-full py-6 text-center">Nenhum jogo carregado ainda. Clique em Atualizar.</p>`;
+        return;
+      }
+
+      if (statusEl) {
+        statusEl.textContent = `${jogosDoDiaCache.length} jogo(s) encontrado(s) hoje na ESPN.`;
+      }
+
+      container.innerHTML = jogosDoDiaCache.map(j => {
+        const badge = j.status === 2
+          ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-400">AO VIVO • ${j.quarto}</span>`
+          : j.status === 3
+            ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded bg-slate-700 text-slate-300">ENCERRADO</span>`
+            : `<span class="text-[10px] font-bold px-2 py-0.5 rounded bg-sky-500/15 text-sky-400">AGENDADO</span>`;
+
+        return `
+          <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-3">
+            <div class="flex items-center justify-between">${badge}</div>
+            <div class="flex items-center justify-between text-base font-bold text-white">
+              <span>${j.timeFora}</span>
+              <span class="font-mono text-lg text-emerald-400">${j.placarFora}</span>
+            </div>
+            <div class="flex items-center justify-between text-base font-bold text-white">
+              <span>${j.timeCasa}</span>
+              <span class="font-mono text-lg text-emerald-400">${j.placarCasa}</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
 function abrirModalEdicao(id) {
       const b = bilhetes.find(item => item.id === id);
       if (!b) return;
