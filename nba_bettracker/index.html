@@ -1247,6 +1247,13 @@
       const jogadoresUsados = new Set();
 
       linhas.forEach((linha, idx) => {
+         // Ignora linhas com reticências (nomes de times cortados) ou símbolos estranhos de escudo
+        if (linha.includes('...') || /©|®|™/.test(linha)) return;
+
+        // Ignora nomes de times da NBA quando aparecem sozinhos
+        const timesIgnorar = /Indiana|Golden St|Lakers|Celtics|Bucks|Mavericks|Suns|Warriors|Pacers|Sixers|76ers|Knicks|Nuggets|Clippers|Heat|Bulls|Rockets|Grizzlies|Spurs|Pelicans|Kings|Hawks|Raptors|Cavaliers|Magic|Pistons|Hornets|Wizards|Nets|Jazz|Timberwolves|Thunder|Blazers/i;
+        if (timesIgnorar.test(linha) && !/\b(mais|menos|over|under|\d+[.,]5)\b/i.test(linha)) return;
+        
         const linhaNorm = normalizarTexto(linha);
         const janelaCurta = [linhas[idx - 1] || '', linha, linhas[idx + 1] || ''].join(' | ');
         const janelaCurtaNorm = normalizarTexto(janelaCurta);
