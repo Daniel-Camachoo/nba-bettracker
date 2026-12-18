@@ -1009,9 +1009,9 @@
       const temReb = linhaNorm.includes('reb') || linhaNorm.includes('rebound');
       const temAst = linhaNorm.includes('ast') || linhaNorm.includes('assist');
 
-      if (/duplo[\s\-]?duplo|double[\s\-]?double|\bdd\b/.test(linhaNorm)) {
-  return 'Duplo-Duplo';
-}
+      if (/duplo\s*-?\s*duplo|double\s*-?\s*double|\bdd\b/.test(linhaNorm)) {
+        return 'Duplo-Duplo';
+      }
 
       if (linhaNorm.includes('pra') || (temPts && temReb && temAst)) return 'PRA (Pts+Reb+Ast)';
       if ((temPts && temReb) || linhaNorm.includes('pts + reb') || linhaNorm.includes('pts+reb')) return 'PR (Pts+Reb)';
@@ -1098,7 +1098,8 @@
         'simples', 'multipla', 'aberto', 'encerrado', 'resolvido',
         'cotacoes', 'valor total', 'ganho possivel', 'ganhos potenciais',
         'criar aposta', 'aposta', 'pontos', 'rebotes', 'assistencias',
-        'cestas de 3', 'incluindo prorrogacao', 'ao vivo',
+        'cestas de 3', 'incluindo prorrogacao', 'incluindo', 'prorrogacao',
+        'ao vivo', 'duplo', 'fazer', 'para fazer', 'double',
         'betaro', 'betarobet', '99play', 'br365', 'bet365', 'superbet', 'betano'
       ];
       if (bloqueados.some(b => norm.includes(b))) return '';
