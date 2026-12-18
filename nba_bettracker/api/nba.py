@@ -95,6 +95,9 @@ def coletar_dados_nba():
                                 "Rebotes": reb,
                                 "Assistências": ast,
                                 "Cestas de 3": tres,
+                                "PR (Pts+Reb)": pts + reb,
+                                "PA (Pts+Ast)": pts + ast,
+                                "RA (Reb+Ast)": reb + ast,
                                 "PRA (Pts+Reb+Ast)": pts + reb + ast
                             }
                         }
@@ -130,4 +133,3 @@ class handler(BaseHTTPRequestHandler):
             self.send_header("Content-Type", "application/json; charset=utf-8")
             self.end_headers()
             self.wfile.write(erro)
-            
