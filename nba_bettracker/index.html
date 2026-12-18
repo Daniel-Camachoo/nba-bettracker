@@ -1196,7 +1196,7 @@
         if (decimais.length > 0) odd = decimais[decimais.length - 1];
       }
 
-      let jogoCorrente = extrairJogoDoTexto(linhas.slice(0, 6).join(' ')) || '';
+     let jogoCorrente = extrairJogoDoTexto(linhas.slice(0, 6).join(' ')) || extrairJogoDoTexto(texto) || '';
       const selecoes = [];
       const selecoesUsadas = new Set();
 
