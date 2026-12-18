@@ -37,6 +37,8 @@
       70% { transform: scale(1.4); opacity: 0; }
       100% { transform: scale(0.95); opacity: 0; }
     }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
   </style>
 </head>
 <body class="bg-slate-950 text-slate-100 min-h-screen font-sans antialiased selection:bg-emerald-500 selection:text-slate-950">
@@ -45,66 +47,55 @@
        1. CABEÇALHO & RESUMO DA BANCA
   ====================================================================== -->
   <header class="border-b border-slate-800 bg-slate-900/90 backdrop-blur sticky top-0 z-30">
-    <div class="max-w-6xl mx-auto px-4 py-4">
-      <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+    <div class="max-w-6xl mx-auto px-4 py-3 sm:py-4">
+      <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3 sm:gap-4">
         
         <div class="flex items-center justify-between">
           <div class="flex items-center gap-3">
-            <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600 flex items-center justify-center font-black text-slate-950 text-lg shadow-lg shadow-emerald-500/20">
+            <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600 flex items-center justify-center font-black text-slate-950 text-base sm:text-lg shadow-lg shadow-emerald-500/20">
               🏀
             </div>
             <div>
-              <h1 class="text-lg font-bold tracking-tight text-white flex items-center gap-2">
+              <h1 class="text-base sm:text-lg font-bold tracking-tight text-white flex items-center gap-2">
                 NBA BetTracker
                 <span class="text-[10px] uppercase tracking-wider px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">MVP Web</span>
               </h1>
-              <p class="text-xs text-slate-400">Placares ao vivo, metas de jogadores & gestão de banca</p>
+              <p class="text-[11px] sm:text-xs text-slate-400">Placares ao vivo, metas de jogadores & gestão de banca</p>
             </div>
           </div>
-
-          <button onclick="resetarDadosDemo()" title="Restaurar dados iniciais de exemplo"
-            class="md:hidden text-xs text-slate-400 hover:text-white border border-slate-700 px-2.5 py-1.5 rounded-lg">
-            Resetar Demo
-          </button>
         </div>
 
         <!-- KPIs da Banca -->
-        <div class="grid grid-cols-3 sm:grid-cols-4 gap-2.5 text-left">
-          <div class="bg-slate-850 border border-slate-800 rounded-xl px-3 py-2">
-            <span class="block text-[11px] text-slate-400">Banca Atual</span>
-            <span id="kpi-banca" class="text-sm sm:text-base font-bold text-white">R$ 0,00</span>
+        <div class="grid grid-cols-3 gap-2 text-center sm:text-left">
+          <div class="bg-slate-850 border border-slate-800 rounded-xl px-2.5 py-2 sm:px-3">
+            <span class="block text-[10px] sm:text-[11px] text-slate-400">Banca</span>
+            <span id="kpi-banca" class="text-xs sm:text-base font-bold text-white whitespace-nowrap">R$ 0,00</span>
           </div>
-          <div class="bg-slate-850 border border-slate-800 rounded-xl px-3 py-2">
-            <span class="block text-[11px] text-slate-400">Lucro / Prejuízo</span>
-            <span id="kpi-lucro" class="text-sm sm:text-base font-bold text-emerald-400">R$ 0,00</span>
+          <div class="bg-slate-850 border border-slate-800 rounded-xl px-2.5 py-2 sm:px-3">
+            <span class="block text-[10px] sm:text-[11px] text-slate-400">Lucro</span>
+            <span id="kpi-lucro" class="text-xs sm:text-base font-bold text-emerald-400 whitespace-nowrap">R$ 0,00</span>
           </div>
-          <div class="bg-slate-850 border border-slate-800 rounded-xl px-3 py-2">
-            <span class="block text-[11px] text-slate-400">ROI</span>
-            <span id="kpi-roi" class="text-sm sm:text-base font-bold text-sky-400">0,0%</span>
-          </div>
-          <div class="hidden sm:flex items-center justify-end">
-            <button onclick="resetarDadosDemo()" title="Restaurar dados iniciais de exemplo"
-              class="text-xs text-slate-400 hover:text-white bg-slate-800 hover:bg-slate-700 border border-slate-700 px-3 py-2 rounded-xl transition">
-              ↻ Resetar Demo
-            </button>
+          <div class="bg-slate-850 border border-slate-800 rounded-xl px-2.5 py-2 sm:px-3">
+            <span class="block text-[10px] sm:text-[11px] text-slate-400">ROI</span>
+            <span id="kpi-roi" class="text-xs sm:text-base font-bold text-sky-400 whitespace-nowrap">0,0%</span>
           </div>
         </div>
       </div>
 
       <!-- Abas -->
-      <nav class="flex gap-2 mt-4 pt-3 border-t border-slate-800/80 overflow-x-auto">
+      <nav class="flex gap-2 mt-3 pt-3 border-t border-slate-800/80 overflow-x-auto no-scrollbar">
         <button id="tab-btn-aovivo" onclick="mudarAba('aovivo')"
-          class="tab-btn px-4 py-2 rounded-lg text-sm font-semibold bg-emerald-500 text-slate-950 transition flex items-center gap-2 whitespace-nowrap">
-          <span>🔴 Painel Ao Vivo (NBA)</span>
-          <span id="badge-pendentes" class="px-1.5 py-0.5 text-xs rounded-full bg-slate-950/20 font-bold">0</span>
+          class="tab-btn px-3 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-emerald-500 text-slate-950 transition flex items-center gap-1.5 whitespace-nowrap">
+          <span>🔴 Ao Vivo</span>
+          <span id="badge-pendentes" class="px-1.5 py-0.5 text-[11px] rounded-full bg-slate-950/20 font-bold">0</span>
         </button>
         <button id="tab-btn-novo" onclick="mudarAba('novo')"
-          class="tab-btn px-4 py-2 rounded-lg text-sm font-medium text-slate-300 hover:bg-slate-800 transition whitespace-nowrap">
-          ➕ Novo Bilhete / Print
+          class="tab-btn px-3 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-medium text-slate-300 hover:bg-slate-800 transition whitespace-nowrap">
+          ➕ Novo Bilhete
         </button>
         <button id="tab-btn-historico" onclick="mudarAba('historico')"
-          class="tab-btn px-4 py-2 rounded-lg text-sm font-medium text-slate-300 hover:bg-slate-800 transition whitespace-nowrap">
-          📊 Histórico & Banca
+          class="tab-btn px-3 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-medium text-slate-300 hover:bg-slate-800 transition whitespace-nowrap">
+          📊 Histórico
         </button>
       </nav>
     </div>
@@ -113,40 +104,35 @@
   <!-- =====================================================================
        2. CONTEÚDO PRINCIPAL
   ====================================================================== -->
-  <main class="max-w-6xl mx-auto px-4 py-6">
+  <main class="max-w-6xl mx-auto px-3 sm:px-4 py-4 sm:py-6">
 
     <!-- -------------------------------------------------------------------
          ABA 1: PAINEL AO VIVO (NBA)
     -------------------------------------------------------------------- -->
-    <section id="aba-aovivo" class="space-y-6">
+    <section id="aba-aovivo" class="space-y-4 sm:space-y-6">
       
-      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-slate-900 border border-slate-800 p-4 rounded-2xl">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-slate-900 border border-slate-800 p-3.5 sm:p-4 rounded-2xl">
         <div>
-          <h2 class="text-base font-bold text-white">Bilhetes Ativos & Placares da Rodada</h2>
-          <p id="status-sincronizacao-nba" class="text-xs text-slate-400">
-            Ajuste stats na mão, use a simulação ou carregue <code class="text-slate-200">dados_nba.json</code> gerado pelo Python.
+          <h2 class="text-sm sm:text-base font-bold text-white">Bilhetes Ativos & Placares da Rodada</h2>
+          <p id="status-sincronizacao-nba" class="text-[11px] sm:text-xs text-slate-400">
+            Ajuste stats na mão ou clique em Buscar Dados Reais (<code class="text-slate-200">dados_nba.json</code>).
           </p>
         </div>
 
-        <div class="flex flex-wrap items-center gap-2">
-          <label class="flex items-center gap-2 text-xs text-slate-300 bg-slate-850 border border-slate-700 px-3 py-2 rounded-xl cursor-pointer select-none">
+        <div class="flex flex-col sm:flex-row sm:items-center gap-2 w-full sm:w-auto">
+          <label class="flex items-center justify-center sm:justify-start gap-2 text-xs text-slate-300 bg-slate-850 border border-slate-700 px-3 py-2.5 rounded-xl cursor-pointer select-none">
             <input type="checkbox" id="filtro-apenas-pendentes" onchange="renderizarPainelAoVivo()" class="accent-emerald-500 rounded">
             <span>Mostrar apenas pendentes</span>
           </label>
 
           <button onclick="buscarDadosReaisJSON()"
-            class="px-3.5 py-2 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold text-xs sm:text-sm transition shadow-lg shadow-sky-500/10 flex items-center gap-1.5">
+            class="w-full sm:w-auto justify-center px-3.5 py-2.5 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold text-xs sm:text-sm transition shadow-lg shadow-sky-500/10 flex items-center gap-1.5">
             <span>🌐 Buscar Dados Reais</span>
-          </button>
-
-          <button onclick="simularAtualizacaoAoVivo()"
-            class="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs sm:text-sm transition shadow-lg shadow-amber-500/10 flex items-center gap-1.5">
-            <span>⚡ Simular Ao Vivo</span>
           </button>
         </div>
       </div>
 
-      <div id="lista-grupos-aovivo" class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+      <div id="lista-grupos-aovivo" class="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-5">
       </div>
     </section>
 
@@ -154,19 +140,19 @@
          ABA 2: NOVO BILHETE / LEITURA DE PRINT (OCR REAL)
     -------------------------------------------------------------------- -->
     <section id="aba-novo" class="hidden space-y-6">
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-6">
         
         <!-- Leitor de Print com Tesseract.js -->
-        <div class="lg:col-span-5 bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-4">
+        <div class="lg:col-span-5 bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-5 space-y-4">
           <div class="flex items-center justify-between">
-            <h2 class="text-base font-bold text-white">📸 Leitor de Print (OCR Local)</h2>
+            <h2 class="text-sm sm:text-base font-bold text-white">📸 Leitor de Print (OCR Local)</h2>
             <span class="text-[11px] px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">Tesseract.js</span>
           </div>
           <p class="text-xs text-slate-400 leading-relaxed">
             Envie um print real do bilhete para ler o texto no navegador e preencher o formulário. Confira os campos ao lado antes de salvar.
           </p>
 
-          <label class="block border-2 border-dashed border-slate-700 hover:border-emerald-500/60 rounded-xl p-6 text-center cursor-pointer transition bg-slate-950/50">
+          <label class="block border-2 border-dashed border-slate-700 hover:border-emerald-500/60 rounded-xl p-5 sm:p-6 text-center cursor-pointer transition bg-slate-950/50">
             <input type="file" accept="image/*" onchange="processarUploadPrint(event)" class="hidden" />
             <div class="text-3xl mb-2">🖼️</div>
             <p class="text-sm font-medium text-slate-200">Clique para selecionar um print do bilhete</p>
@@ -193,10 +179,10 @@
         </div>
 
         <!-- Formulário Direto com Autocomplete de Jogador -->
-        <div class="lg:col-span-7 bg-slate-900 border border-slate-800 rounded-2xl p-5">
-          <div class="flex items-center justify-between mb-4">
-            <h2 class="text-base font-bold text-white">📝 Dados do Bilhete</h2>
-            <span id="contador-catalogo-jogadores" class="text-xs text-slate-400">Carregando jogadores...</span>
+        <div class="lg:col-span-7 bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-5">
+          <div class="flex items-center justify-between mb-4 gap-2">
+            <h2 class="text-sm sm:text-base font-bold text-white">📝 Dados do Bilhete</h2>
+            <span id="contador-catalogo-jogadores" class="text-[11px] sm:text-xs text-slate-400">Carregando jogadores...</span>
           </div>
 
           <form id="form-novo-bilhete" onsubmit="salvarNovoBilhete(event)" class="space-y-4">
@@ -219,10 +205,10 @@
             </div>
 
             <div class="space-y-3 pt-2">
-              <div class="flex items-center justify-between">
+              <div class="flex items-center justify-between gap-2">
                 <div>
                   <label class="text-xs font-semibold text-slate-300 block">Seleções do Bilhete</label>
-                  <span class="text-[11px] text-slate-500">Digite o nome do jogador para sugestões e informe o jogo do print ou manualmente.</span>
+                  <span class="text-[11px] text-slate-500">Digite o nome do jogador para sugestões e informe o jogo.</span>
                 </div>
                 <button type="button" onclick="adicionarLinhaSelecao()"
                   class="text-xs text-emerald-400 hover:text-emerald-300 font-semibold whitespace-nowrap">
@@ -236,7 +222,7 @@
 
             <div class="pt-3 flex justify-end">
               <button type="submit"
-                class="w-full sm:w-auto px-6 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-sm transition shadow-lg shadow-emerald-500/20">
+                class="w-full sm:w-auto px-6 py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-sm transition shadow-lg shadow-emerald-500/20">
                 Salvar Bilhete e Acompanhar Ao Vivo
               </button>
             </div>
@@ -249,12 +235,12 @@
     <!-- -------------------------------------------------------------------
          ABA 3: HISTÓRICO & EVOLUÇÃO DA BANCA
     -------------------------------------------------------------------- -->
-    <section id="aba-historico" class="hidden space-y-6">
+    <section id="aba-historico" class="hidden space-y-5 sm:space-y-6">
       
-      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5">
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-5">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
           <div>
-            <h2 class="text-base font-bold text-white">📈 Evolução da Banca</h2>
+            <h2 class="text-sm sm:text-base font-bold text-white">📈 Evolução da Banca</h2>
             <p class="text-xs text-slate-400">Banca inicial de referência: R$ 1.000,00</p>
           </div>
           <div class="flex gap-2 text-xs">
@@ -262,19 +248,20 @@
             <span class="px-2.5 py-1 rounded-lg bg-rose-500/15 text-rose-400 font-semibold" id="resumo-reds">0 Reds</span>
           </div>
         </div>
-        <div class="h-64 w-full">
+        <div class="h-60 sm:h-64 w-full">
           <canvas id="grafico-banca"></canvas>
         </div>
       </div>
 
-      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-4">
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-5 space-y-4">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <h2 class="text-base font-bold text-white">🧾 Registro de Bilhetes</h2>
-          <div class="flex gap-1.5">
-            <button onclick="filtrarHistorico('TODOS', this)" class="filtro-hist-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-700 text-white">Todos</button>
-            <button onclick="filtrarHistorico('PENDENTE', this)" class="filtro-hist-btn px-3 py-1.5 rounded-lg text-xs font-medium text-slate-400 hover:bg-slate-800">Pendentes</button>
-            <button onclick="filtrarHistorico('GREEN', this)" class="filtro-hist-btn px-3 py-1.5 rounded-lg text-xs font-medium text-slate-400 hover:bg-slate-800">Green</button>
-            <button onclick="filtrarHistorico('RED', this)" class="filtro-hist-btn px-3 py-1.5 rounded-lg text-xs font-medium text-slate-400 hover:bg-slate-800">Red</button>
+          <h2 class="text-sm sm:text-base font-bold text-white">🧾 Registro de Bilhetes</h2>
+          <div class="flex gap-1.5 overflow-x-auto no-scrollbar">
+            <button onclick="filtrarHistorico('TODOS', this)" class="filtro-hist-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-700 text-white whitespace-nowrap">Todos</button>
+            <button onclick="filtrarHistorico('PENDENTE', this)" class="filtro-hist-btn px-3 py-1.5 rounded-lg text-xs font-medium text-slate-400 hover:bg-slate-800 whitespace-nowrap">Pendentes</button>
+            <button onclick="filtrarHistorico('GREEN', this)" class="filtro-hist-btn px-3 py-1.5 rounded-lg text-xs font-medium text-slate-400 hover:bg-slate-800 whitespace-nowrap">Green</button>
+            <button onclick="filtrarHistorico('RED', this)" class="filtro-hist-btn px-3 py-1.5 rounded-lg text-xs font-medium text-slate-400 hover:bg-slate-800 whitespace-nowrap">Red</button>
+            <button onclick="filtrarHistorico('PUSH', this)" class="filtro-hist-btn px-3 py-1.5 rounded-lg text-xs font-medium text-slate-400 hover:bg-slate-800 whitespace-nowrap">Push</button>
           </div>
         </div>
 
@@ -286,7 +273,7 @@
   </main>
 
   <!-- Toast de Notificação -->
-  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden bg-slate-800 border border-emerald-500/50 text-white px-4 py-3 rounded-xl shadow-2xl text-sm font-medium">
+  <div id="toast" class="fixed bottom-4 left-4 right-4 sm:left-auto sm:right-5 sm:bottom-5 z-50 hidden bg-slate-800 border border-emerald-500/50 text-white px-4 py-3 rounded-xl shadow-2xl text-xs sm:text-sm font-medium text-center sm:text-left">
   </div>
 
   <!-- =====================================================================
@@ -473,16 +460,6 @@
       localStorage.setItem(STORAGE_KEY, JSON.stringify(bilhetes));
     }
 
-    function resetarDadosDemo() {
-      bilhetes = JSON.parse(JSON.stringify(DADOS_INICIAIS));
-      salvarNoLocalStorage();
-      atualizarTudo();
-      if (!document.getElementById('aba-historico').classList.contains('hidden')) {
-        renderizarGraficoBanca();
-      }
-      mostrarToast('Dados de demonstração restaurados!');
-    }
-
     function excluirBilhete(id) {
       const alvo = bilhetes.find(b => b.id === id);
       if (!alvo) return;
@@ -541,28 +518,33 @@
       atualizarTextoCatalogo();
     }
 
+    async function obterPayloadNBA() {
+      try {
+        const respApi = await fetch(`/api/nba?t=${Date.now()}`);
+        if (respApi.ok) return await respApi.json();
+      } catch (_) {}
+
+      const respLocal = await fetch(`./dados_nba.json?t=${Date.now()}`);
+      if (!respLocal.ok) {
+        throw new Error('Fonte de dados da NBA indisponível.');
+      }
+      return await respLocal.json();
+    }
+
     async function carregarCatalogoInicialJSON() {
       try {
-        const resp = await fetch(`./dados_nba.json?t=${Date.now()}`);
-        if (!resp.ok) return;
-        const payload = await resp.json();
+        const payload = await obterPayloadNBA();
         mesclarCatalogoComJSON(payload);
       } catch (_) {}
     }
 
     // ---------------------------------------------------------------------
-    // INTEGRAÇÃO COM DADOS REAIS VIA dados_nba.json (GERADO PELO PYTHON)
+    // INTEGRAÇÃO COM DADOS REAIS VIA /api/nba (VERCEL) OU dados_nba.json
     // ---------------------------------------------------------------------
-    async function buscarDadosReaisJSON() {
+    async function buscarDadosReaisJSON(silencioso = false) {
       try {
-        const resposta = await fetch(`./dados_nba.json?t=${Date.now()}`);
-        if (!resposta.ok) {
-          throw new Error('Arquivo dados_nba.json não encontrado.');
-        }
-
-        const payload = await resposta.json();
+        const payload = await obterPayloadNBA();
         mesclarCatalogoComJSON(payload);
-
         const jogadoresJSON = payload.jogadores || {};
         const jogosJSON = payload.jogos || [];
 
@@ -629,9 +611,13 @@
           elStatus.innerHTML = `🌐 Sincronizado com <code class="text-sky-300">dados_nba.json</code> em <strong class="text-white">${payload.atualizadoEm}</strong> (${payload.totalJogos || 0} jogos no dia).`;
         }
 
-        mostrarToast(`🌐 Dados reais aplicados (${atualizadosCount} seleções encontradas no JSON).`);
+        if (!silencioso) {
+          mostrarToast(`🌐 Dados reais aplicados (${atualizadosCount} seleções encontradas no JSON).`);
+        }
       } catch (err) {
-        mostrarToast('⚠️ Rode "python buscar_nba.py" no terminal e abra via Live Server.');
+        if (!silencioso) {
+          mostrarToast('⚠️ Rode "python buscar_nba.py" no terminal e abra via Live Server.');
+        }
       }
     }
 
@@ -677,11 +663,11 @@
       
       const elLucro = document.getElementById('kpi-lucro');
       elLucro.textContent = (lucroLiquido >= 0 ? '+' : '') + formatarMoeda(lucroLiquido);
-      elLucro.className = `text-sm sm:text-base font-bold ${lucroLiquido >= 0 ? 'text-emerald-400' : 'text-rose-400'}`;
+      elLucro.className = `text-xs sm:text-base font-bold whitespace-nowrap ${lucroLiquido >= 0 ? 'text-emerald-400' : 'text-rose-400'}`;
 
       const elRoi = document.getElementById('kpi-roi');
       elRoi.textContent = `${roi >= 0 ? '+' : ''}${roi.toFixed(1)}%`;
-      elRoi.className = `text-sm sm:text-base font-bold ${roi >= 0 ? 'text-sky-400' : 'text-rose-400'}`;
+      elRoi.className = `text-xs sm:text-base font-bold whitespace-nowrap ${roi >= 0 ? 'text-sky-400' : 'text-rose-400'}`;
 
       document.getElementById('badge-pendentes').textContent = pendentesCount;
     }
@@ -696,7 +682,7 @@
         container.innerHTML = `
           <div class="col-span-full bg-slate-900 border border-slate-800 rounded-2xl p-8 text-center">
             <p class="text-slate-300 font-semibold">Nenhum bilhete ativo no momento.</p>
-            <p class="text-xs text-slate-500 mt-1">Vá em "Novo Bilhete / Print" para cadastrar apostas da rodada.</p>
+            <p class="text-xs text-slate-500 mt-1">Vá em "Novo Bilhete" para cadastrar apostas da rodada.</p>
           </div>`;
         return;
       }
@@ -762,24 +748,24 @@
                 <div class="flex items-center gap-2">
                   ${statusQuadra}
                   <select onchange="alterarQuartoManual('${bilhete.id}', ${idx}, this.value)"
-                    class="bg-slate-900 border border-slate-700 rounded px-1.5 py-0.5 text-[11px] text-slate-200 focus:outline-none focus:border-emerald-500">
+                    class="bg-slate-900 border border-slate-700 rounded px-1.5 py-1 text-[11px] text-slate-200 focus:outline-none focus:border-emerald-500">
                     ${opcoesQuarto}
                   </select>
                 </div>
               </div>
 
               <div class="flex items-center justify-between gap-2">
-                <div>
-                  <p class="text-sm font-bold text-white">${sel.jogador}</p>
+                <div class="min-w-0">
+                  <p class="text-sm font-bold text-white truncate">${sel.jogador}</p>
                   <p class="text-xs text-slate-400">${sel.mercado}: <strong class="text-slate-200">${sel.atual}</strong> / ${sel.meta}</p>
                 </div>
 
-                <div class="flex items-center gap-2">
-                  <div class="text-right mr-1">${badgeStatus}</div>
+                <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+                  <div class="text-right mr-0.5">${badgeStatus}</div>
                   <button onclick="ajustarStatManual('${bilhete.id}', ${idx}, -1)" title="Diminuir 1"
-                    class="w-7 h-7 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-bold text-slate-200 transition">-</button>
+                    class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-bold text-slate-200 transition">-</button>
                   <button onclick="ajustarStatManual('${bilhete.id}', ${idx}, 1)" title="Somar 1"
-                    class="w-7 h-7 rounded-lg bg-emerald-500/20 hover:bg-emerald-500 border border-emerald-500/40 text-xs font-bold text-emerald-300 hover:text-slate-950 transition">+1</button>
+                    class="w-8 h-8 rounded-lg bg-emerald-500/20 hover:bg-emerald-500 border border-emerald-500/40 text-xs font-bold text-emerald-300 hover:text-slate-950 transition">+1</button>
                 </div>
               </div>
 
@@ -793,17 +779,17 @@
         const retornoPotencial = formatarMoeda(bilhete.valor * bilhete.odd);
 
         return `
-          <article class="bg-slate-900 border border-slate-800 rounded-2xl p-5 flex flex-col justify-between space-y-4 shadow-xl">
+          <article class="bg-slate-900 border border-slate-800 rounded-2xl p-3.5 sm:p-5 flex flex-col justify-between space-y-4 shadow-xl">
             <div class="space-y-3">
               <div class="flex items-start justify-between gap-2 border-b border-slate-800 pb-3">
                 <div>
-                  <div class="flex items-center gap-2">
+                  <div class="flex items-center gap-2 flex-wrap">
                     <span class="text-[11px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-400">${bilhete.casa}</span>
                     <span class="text-[11px] text-slate-400">${bilhete.data} • ${bilhete.hora}</span>
                   </div>
-                  <h3 class="text-base font-bold text-white mt-1">${tituloAutomaticoBilhete(bilhete)}</h3>
+                  <h3 class="text-sm sm:text-base font-bold text-white mt-1">${tituloAutomaticoBilhete(bilhete)}</h3>
                 </div>
-                <div class="text-right">
+                <div class="text-right shrink-0">
                   <span class="text-xs text-slate-400 block">Odd <strong class="text-white">${bilhete.odd.toFixed(2)}</strong></span>
                   <span class="text-xs text-emerald-400 font-semibold">Retorno: ${retornoPotencial}</span>
                 </div>
@@ -830,6 +816,10 @@
                 <button onclick="encerrarBilhete('${bilhete.id}', 'GREEN')"
                   class="px-2.5 py-1.5 rounded-lg bg-emerald-500/15 hover:bg-emerald-500 text-emerald-400 hover:text-slate-950 border border-emerald-500/30 text-xs font-bold transition">
                   ✓ Green
+                </button>
+                <button onclick="encerrarBilhete('${bilhete.id}', 'PUSH')"
+                  class="px-2.5 py-1.5 rounded-lg bg-slate-700/40 hover:bg-slate-600 text-slate-300 hover:text-white border border-slate-600/50 text-xs font-bold transition">
+                  ↺ Push
                 </button>
                 <button onclick="encerrarBilhete('${bilhete.id}', 'RED')"
                   class="px-2.5 py-1.5 rounded-lg bg-rose-500/15 hover:bg-rose-500 text-rose-400 hover:text-white border border-rose-500/30 text-xs font-bold transition">
@@ -902,62 +892,6 @@
       renderizarPainelAoVivo();
     }
 
-    function simularAtualizacaoAoVivo() {
-      let houveMudanca = false;
-      const estadoJogos = {};
-
-      bilhetes.forEach(b => {
-        if (b.status !== 'PENDENTE') return;
-
-        b.selecoes.forEach(sel => {
-          if (sel.quarto === 'FIM') return;
-          houveMudanca = true;
-
-          const chaveJogo = `${sel.timeCasa}x${sel.timeFora}`;
-          if (!estadoJogos[chaveJogo]) {
-            const idxAtual = QUARTOS.indexOf(sel.quarto);
-            const novoQuarto = (idxAtual < QUARTOS.length - 1 && Math.random() > 0.45)
-              ? QUARTOS[idxAtual + 1]
-              : sel.quarto;
-
-            estadoJogos[chaveJogo] = {
-              quarto: novoQuarto,
-              placarCasa: sel.placarCasa + Math.floor(Math.random() * 9) + 2,
-              placarFora: sel.placarFora + Math.floor(Math.random() * 9) + 2
-            };
-          }
-
-          sel.quarto = estadoJogos[chaveJogo].quarto;
-          sel.placarCasa = estadoJogos[chaveJogo].placarCasa;
-          sel.placarFora = estadoJogos[chaveJogo].placarFora;
-
-          if (sel.atual >= sel.meta || sel.perdida) {
-            sel.emQuadra = false;
-            return;
-          }
-
-          const diff = Math.abs(sel.placarCasa - sel.placarFora);
-          const chanceBanco = (sel.quarto === '4º Q' && diff >= 20) ? 0.75 : 0.25;
-          sel.emQuadra = sel.quarto !== 'FIM' ? Math.random() > chanceBanco : false;
-
-          if (sel.emQuadra || sel.quarto === 'FIM') {
-            const incremento = sel.mercado === 'Cestas de 3'
-              ? (Math.random() > 0.55 ? 1 : 0)
-              : Math.floor(Math.random() * 4) + 1;
-            sel.atual = Math.min(sel.meta + 2, sel.atual + incremento);
-          }
-
-          if (sel.quarto === 'FIM' && sel.atual < sel.meta) {
-            sel.perdida = true;
-          }
-        });
-      });
-
-      salvarNoLocalStorage();
-      renderizarPainelAoVivo();
-      mostrarToast(houveMudanca ? '⚡ Placares e estatísticas simulados!' : 'Todos os jogos ativos já finalizaram.');
-    }
-
     function copiarResumoWhatsApp(bilheteId) {
       const b = bilhetes.find(item => item.id === bilheteId);
       if (!b) return;
@@ -1006,11 +940,14 @@
           <div class="sm:col-span-2">
             <label class="block text-[10px] uppercase tracking-wider text-slate-400 mb-1">Mercado</label>
             <select class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2 py-2 text-xs sm:text-sm text-white focus:border-emerald-500 focus:outline-none inp-mercado">
-              <option value="Pontos" ${mercado === 'Pontos' ? 'selected' : ''}>Pontos</option>
-              <option value="Rebotes" ${mercado === 'Rebotes' ? 'selected' : ''}>Rebotes</option>
-              <option value="Assistências" ${mercado === 'Assistências' ? 'selected' : ''}>Assistências</option>
-              <option value="Cestas de 3" ${mercado === 'Cestas de 3' ? 'selected' : ''}>Cestas de 3</option>
-              <option value="PRA (Pts+Reb+Ast)" ${mercado === 'PRA (Pts+Reb+Ast)' ? 'selected' : ''}>PRA</option>
+             <option value="Pontos" ${mercado === 'Pontos' ? 'selected' : ''}>Pontos</option>
+             <option value="Rebotes" ${mercado === 'Rebotes' ? 'selected' : ''}>Rebotes</option>
+             <option value="Assistências" ${mercado === 'Assistências' ? 'selected' : ''}>Assistências</option>
+             <option value="Cestas de 3" ${mercado === 'Cestas de 3' ? 'selected' : ''}>Cestas de 3</option>
+             <option value="PR (Pts+Reb)" ${mercado === 'PR (Pts+Reb)' ? 'selected' : ''}>Pts + Reb (PR)</option>
+             <option value="PA (Pts+Ast)" ${mercado === 'PA (Pts+Ast)' ? 'selected' : ''}>Pts + Ast (PA)</option>
+             <option value="RA (Reb+Ast)" ${mercado === 'RA (Reb+Ast)' ? 'selected' : ''}>Reb + Ast (RA)</option>
+             <option value="PRA (Pts+Reb+Ast)" ${mercado === 'PRA (Pts+Reb+Ast)' ? 'selected' : ''}>PRA (Pts+Reb+Ast)</option>
             </select>
           </div>
 
@@ -1130,32 +1067,41 @@
     }
 
     function detectarMercadoNaLinha(linhaNorm) {
-      if (linhaNorm.includes('pra') || linhaNorm.includes('pts + reb') || linhaNorm.includes('pts+reb') || linhaNorm.includes('pts+reb+ast')) {
+      const temPts = linhaNorm.includes('pts') || linhaNorm.includes('point') || linhaNorm.includes('ponto');
+      const temReb = linhaNorm.includes('reb') || linhaNorm.includes('rebound');
+      const temAst = linhaNorm.includes('ast') || linhaNorm.includes('assist');
+
+      if (linhaNorm.includes('pra') || (temPts && temReb && temAst)) {
         return 'PRA (Pts+Reb+Ast)';
       }
-      if (linhaNorm.includes('reb') || linhaNorm.includes('rebound')) {
-        return 'Rebotes';
+      if ((temPts && temReb) || linhaNorm.includes('pts + reb') || linhaNorm.includes('pts+reb')) {
+        return 'PR (Pts+Reb)';
       }
-      if (linhaNorm.includes('ast') || linhaNorm.includes('assist')) {
-        return 'Assistências';
+      if ((temPts && temAst) || linhaNorm.includes('pts + ast') || linhaNorm.includes('pts+ast')) {
+        return 'PA (Pts+Ast)';
       }
-      if (linhaNorm.includes('3pt') || linhaNorm.includes('3-pt') || linhaNorm.includes('three') || linhaNorm.includes('cestas de 3') || linhaNorm.includes('triplas') || linhaNorm.includes('3 pontos') || linhaNorm.includes('3pts')) {
+      if ((temReb && temAst) || linhaNorm.includes('reb + ast') || linhaNorm.includes('reb+ast')) {
+        return 'RA (Reb+Ast)';
+      }
+      if (temReb) return 'Rebotes';
+      if (temAst) return 'Assistências';
+      if (
+        linhaNorm.includes('3pt') || linhaNorm.includes('3-pt') || linhaNorm.includes('three') ||
+        linhaNorm.includes('cestas de 3') || linhaNorm.includes('triplas') ||
+        linhaNorm.includes('3 pontos') || linhaNorm.includes('3pts')
+      ) {
         return 'Cestas de 3';
       }
-      if (linhaNorm.includes('pts') || linhaNorm.includes('point') || linhaNorm.includes('ponto')) {
-        return 'Pontos';
-      }
+      if (temPts) return 'Pontos';
       return null;
     }
 
     function extrairJogoDoTexto(texto) {
-      // 1. Padrão explícito tipo MIL x BOS, LAL @ PHX, BOS - MIL, GSW vs DAL
       const matchSiglas = texto.match(/\b([A-Z]{2,3})\s*(?:x|vs|-|@|em)\s*([A-Z]{2,3})\b/i);
       if (matchSiglas) {
         return `${matchSiglas[1].toUpperCase()} x ${matchSiglas[2].toUpperCase()}`;
       }
 
-      // 2. Nomes ou cidades da NBA no texto
       const norm = normalizarTexto(texto);
       const encontrados = [];
       for (const time of TIMES_NBA_MAP) {
@@ -1178,13 +1124,11 @@
     }
 
     function extrairMetaDoBloco(blocoTexto) {
-      // Remove horários (ex.: 21:00), datas (ex.: 16/12) e valores em R$
       const limpo = (blocoTexto || '')
         .replace(/r\$\s*\d+(?:[.,]\d{1,2})?/gi, ' ')
         .replace(/\b\d{1,2}:\d{2}\b/g, ' ')
         .replace(/\b\d{1,2}\/\d{1,2}(?:\/\d{2,4})?\b/g, ' ');
 
-      // 1. Padrão explícito: "mais 9,5", "mais de 9.5", "over 9.5", "9,5+"
       const matchDireto = limpo.match(
         /(?:mais(?:\s+de)?|acima(?:\s+de)?|menos(?:\s+de)?|abaixo(?:\s+de)?|over|under|pelo\s+menos)\s*(\d+(?:[.,]\d{1,2})?)|(\d+(?:[.,]\d{1,2})?)\s*\+/i
       );
@@ -1196,7 +1140,6 @@
         }
       }
 
-      // 2. Caso o OCR tenha separado decimal com espaço: "mais 9 5"
       const matchEspaco = limpo.match(/(?:mais(?:\s+de)?|over|acima(?:\s+de)?)\s*(\d{1,2})\s+([50])\b/i);
       if (matchEspaco) {
         const num = parseFloat(`${matchEspaco[1]}.${matchEspaco[2]}`);
@@ -1205,7 +1148,6 @@
         }
       }
 
-      // 3. Fallback: primeiro número razoável que não seja odd/valor monetário
       const numeros = Array.from(limpo.matchAll(/\b(\d+(?:[.,]\d{1,2})?)\b/g))
         .map(m => parseFloat(m[1].replace(',', '.')))
         .filter(n => !Number.isNaN(n) && n > 0 && n < 100);
@@ -1233,14 +1175,23 @@
         'simples', 'multipla', 'múltipla', 'aberto', 'encerrado', 'resolvido',
         'cotacoes', 'cotações', 'valor total', 'ganho possivel', 'ganho possível',
         'pontos', 'rebotes', 'assistencias', 'assistências', 'cestas de 3',
-        'incluindo prorrogacao', 'incluindo prorrogação', 'orlando magic', 'cleveland cavaliers'
+        'incluindo prorrogacao', 'incluindo prorrogação', 'ao vivo'
       ];
       if (bloqueados.some(b => norm.includes(b))) return '';
+
+      const ehTimeNBA = TIMES_NBA_MAP.some(time =>
+        time.termos.some(termo =>
+          termo.length <= 3
+            ? new RegExp(`\\b${termo}\\b`, 'i').test(norm)
+            : norm.includes(termo)
+        )
+      );
+      if (ehTimeNBA) return '';
 
       return limpo;
     }
 
-function interpretarTextoBilheteOCR(texto) {
+    function interpretarTextoBilheteOCR(texto) {
       const linhas = texto
         .split(/\r?\n/)
         .map(l => l.trim())
@@ -1300,7 +1251,6 @@ function interpretarTextoBilheteOCR(texto) {
         const janelaCurta = [linhas[idx - 1] || '', linha, linhas[idx + 1] || ''].join(' | ');
         const janelaCurtaNorm = normalizarTexto(janelaCurta);
 
-        // Atualiza o jogo corrente quando a linha ou par vizinho traz dois times
         const parVizinho = [linha, linhas[idx + 1] || ''].join(' ');
         const jogoDetectado = extrairJogoDoTexto(parVizinho) || extrairJogoDoTexto(linha);
         if (jogoDetectado) {
@@ -1348,8 +1298,6 @@ function interpretarTextoBilheteOCR(texto) {
       return { casa, valor, odd, selecoes };
     }
 
-
-    
     function aplicarDadosOCRNoFormulario(extraido) {
       if (extraido.casa) {
         document.getElementById('input-casa').value = extraido.casa;
@@ -1467,7 +1415,14 @@ function interpretarTextoBilheteOCR(texto) {
 
       salvarNoLocalStorage();
       atualizarTudo();
-      mostrarToast(novoStatus === 'GREEN' ? `🎉 Bilhete #${bilhete.numero} marcado como GREEN!` : `❌ Bilhete #${bilhete.numero} marcado como RED.`);
+
+      if (novoStatus === 'GREEN') {
+        mostrarToast(`🎉 Bilhete #${bilhete.numero} marcado como GREEN!`);
+      } else if (novoStatus === 'RED') {
+        mostrarToast(`❌ Bilhete #${bilhete.numero} marcado como RED.`);
+      } else {
+        mostrarToast(`↺ Bilhete #${bilhete.numero} marcado como PUSH (reembolso).`);
+      }
     }
 
     function filtrarHistorico(filtro, botaoClicado) {
@@ -1504,7 +1459,10 @@ function interpretarTextoBilheteOCR(texto) {
         } else if (b.status === 'RED') {
           badge = `<span class="px-2.5 py-1 rounded-lg text-xs font-bold bg-rose-500/15 text-rose-400 border border-rose-500/30">RED</span>`;
           valorImpacto = `<span class="text-sm font-bold text-rose-400">-${formatarMoeda(b.valor)}</span>`;
-        } else {
+        } else if (b.status === 'PUSH') {
+          badge = `<span class="px-2.5 py-1 rounded-lg text-xs font-bold bg-slate-700/60 text-slate-200 border border-slate-600">PUSH</span>`;
+          valorImpacto = `<span class="text-sm font-bold text-slate-300">R$ 0,00</span>`;
+        }  else {
           badge = `<span class="px-2.5 py-1 rounded-lg text-xs font-bold bg-amber-500/15 text-amber-400 border border-amber-500/30">PENDENTE</span>`;
           valorImpacto = `<span class="text-xs text-slate-400">Aposta: ${formatarMoeda(b.valor)}</span>`;
         }
@@ -1514,9 +1472,9 @@ function interpretarTextoBilheteOCR(texto) {
           .join(' | ');
 
         return `
-          <div class="p-4 rounded-xl bg-slate-950/70 border border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="p-3.5 sm:p-4 rounded-xl bg-slate-950/70 border border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div class="space-y-1">
-              <div class="flex items-center gap-2">
+              <div class="flex items-center gap-2 flex-wrap">
                 ${badge}
                 <span class="text-xs text-slate-400">${b.data} • ${b.casa} • Odd ${b.odd.toFixed(2)}</span>
               </div>
@@ -1528,6 +1486,7 @@ function interpretarTextoBilheteOCR(texto) {
               <div class="flex gap-1.5">
                 ${b.status === 'PENDENTE' ? `
                   <button onclick="encerrarBilhete('${b.id}', 'GREEN')" class="px-2 py-1 rounded bg-emerald-500/20 text-emerald-400 text-xs font-bold">Green</button>
+                  <button onclick="encerrarBilhete('${b.id}', 'PUSH')" class="px-2 py-1 rounded bg-slate-700/60 text-slate-200 text-xs font-bold">Push</button>
                   <button onclick="encerrarBilhete('${b.id}', 'RED')" class="px-2 py-1 rounded bg-rose-500/20 text-rose-400 text-xs font-bold">Red</button>
                 ` : ''}
                 <button onclick="excluirBilhete('${b.id}')" class="px-2 py-1 rounded bg-slate-800 hover:bg-rose-500/20 text-slate-400 hover:text-rose-400 text-xs font-semibold">Excluir</button>
@@ -1612,7 +1571,18 @@ function interpretarTextoBilheteOCR(texto) {
       carregarCatalogoInicialJSON();
       adicionarLinhaSelecao();
       atualizarTudo();
+
+      // Busca inicial e atualização automática a cada 60s enquanto houver bilhete pendente
+      if (bilhetes.some(b => b.status === 'PENDENTE')) {
+        buscarDadosReaisJSON(true);
+      }
+      setInterval(() => {
+        if (!document.hidden && bilhetes.some(b => b.status === 'PENDENTE')) {
+          buscarDadosReaisJSON(true);
+        }
+      }, 60000);
     });
   </script>
+  
 </body>
 </html>
