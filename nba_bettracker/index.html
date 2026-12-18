@@ -612,8 +612,13 @@
               let atualizou = false;
 
               if (sel.mercado === 'Duplo-Duplo') {
-                sel.atual = calcularProgressoDuploDuplo(infoJogador.stats);
+                const pts = Number(infoJogador.stats?.pontos ?? infoJogador.stats?.Pontos ?? 0);
+                const reb = Number(infoJogador.stats?.rebotes ?? infoJogador.stats?.Rebotes ?? 0);
+                const ast = Number(infoJogador.stats?.assistencias ?? infoJogador.stats?.Assistências ?? 0);
+
+                sel.atual = [pts, reb, ast].filter(v => v >= 10).length;
                 sel.meta = 2;
+                sel.detalheDD = { pts, reb, ast };
                 atualizou = true;
               } else if (infoJogador.stats[sel.mercado] !== undefined) {
                 sel.atual = infoJogador.stats[sel.mercado];
@@ -729,10 +734,19 @@
                   </select>
                 </div>
               </div>
-              <div class="flex items-center justify-between gap-2">
+                <div class="flex items-center justify-between gap-2">
                 <div class="min-w-0">
                   <p class="text-sm font-bold text-white truncate">${sel.jogador}</p>
                   <p class="text-xs text-slate-400">${sel.mercado}: <strong class="text-slate-200">${sel.atual}</strong> / ${sel.meta}</p>
+                  ${sel.mercado === 'Duplo-Duplo' && sel.detalheDD ? `
+                    <div class="text-xs text-slate-300 mt-1 flex gap-2">
+                      <span class="${sel.detalheDD.pts >= 10 ? 'text-emerald-400 font-bold' : ''}">${sel.detalheDD.pts} PTS</span>
+                      <span>•</span>
+                      <span class="${sel.detalheDD.reb >= 10 ? 'text-emerald-400 font-bold' : ''}">${sel.detalheDD.reb} REB</span>
+                      <span>•</span>
+                      <span class="${sel.detalheDD.ast >= 10 ? 'text-emerald-400 font-bold' : ''}">${sel.detalheDD.ast} AST</span>
+                    </div>
+                  ` : ''}
                 </div>
                 <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
                   <div class="text-right mr-0.5">${badgeStatus}</div>
@@ -876,7 +890,7 @@
               <option value="PA (Pts+Ast)" ${mercado === 'PA (Pts+Ast)' ? 'selected' : ''}>Pts + Ast (PA)</option>
               <option value="RA (Reb+Ast)" ${mercado === 'RA (Reb+Ast)' ? 'selected' : ''}>Reb + Ast (RA)</option>
               <option value="PRA (Pts+Reb+Ast)" ${mercado === 'PRA (Pts+Reb+Ast)' ? 'selected' : ''}>PRA (Pts+Reb+Ast)</option>
-              <option value="Duplo-Duplo">Duplo-Duplo</option>
+              <option value="Duplo-Duplo" ${mercado === 'Duplo-Duplo' ? 'selected' : ''}>Duplo-Duplo</option>
             </select>
           </div>
           <div class="sm:col-span-2 flex items-end gap-1.5">
@@ -1100,7 +1114,8 @@
         'criar aposta', 'aposta', 'pontos', 'rebotes', 'assistencias',
         'cestas de 3', 'incluindo prorrogacao', 'incluindo', 'prorrogacao',
         'ao vivo', 'duplo', 'fazer', 'para fazer', 'double',
-        'betaro', 'betarobet', '99play', 'br365', 'bet365', 'superbet', 'betano'
+        'betaro', 'betarobet', '99play', 'br365', 'bet365', 'superbet', 'betano',
+        'velvetspin', 'velve', 'tspin', 'velvet'
       ];
       if (bloqueados.some(b => norm.includes(b))) return '';
 
@@ -1151,7 +1166,7 @@
       }
 
       // 3) Fallback da 1ª linha (logo no topo)
-      if (!casa && linhas.length > 0) {
+     if (!casa && linhas.length > 0) {
         const topo = linhas[0].replace(/[^a-zA-Z0-9\s.-]/g, '').trim();
         const topoNorm = normalizarTexto(topo);
         const ehLixo = ['simples', 'multipla', 'aberto', 'encerrado', 'ao vivo', 'cotacoes'].some(p => topoNorm.includes(p));
@@ -1159,11 +1174,10 @@
       }
 
       let valor = '';
-      const matchValorRS = texto.match(/R\$\s*(\d+(?:[.,]\d{1,2})?)/i);
       const matchValorLinha = texto.match(/(?:valor(?:\s+total)?(?:\s+de\s+aposta)?|aposta)\s*[:\-]?\s*R?\$?\s*(\d+(?:[.,]\d{1,2})?)/i);
-      if (matchValorRS) valor = parseFloat(matchValorRS[1].replace(',', '.'));
-      else if (matchValorLinha) valor = parseFloat(matchValorLinha[1].replace(',', '.'));
-
+      const matchValorRS = texto.match(/R\$\s*(\d+(?:[.,]\d{1,2})?)/i);
+      if (matchValorLinha) valor = parseFloat(matchValorLinha[1].replace(',', '.'));
+      else if (matchValorRS) valor = parseFloat(matchValorRS[1].replace(',', '.'));
       let odd = '';
       // Usa textoNorm (sem acentos: "cotacoes totais") e também busca odd com ">" ou "»"
       const matchOddTotal = textoNorm.match(/(?:cotacoes\s+totais|odd\s+total)\s*[:\-]?\s*(\d+[.,]\d{1,2})/i);
@@ -1670,7 +1684,8 @@
         { val: 'PR (Pts+Reb)', label: 'Pts + Reb (PR)' },
         { val: 'PA (Pts+Ast)', label: 'Pts + Ast (PA)' },
         { val: 'RA (Reb+Ast)', label: 'Reb + Ast (RA)' },
-        { val: 'PRA (Pts+Reb+Ast)', label: 'PRA (Pts+Reb+Ast)' }
+        { val: 'PRA (Pts+Reb+Ast)', label: 'PRA (Pts+Reb+Ast)' },
+        { val: 'Duplo-Duplo', label: 'Duplo-Duplo' }
       ];
 
       document.getElementById('edit-container-selecoes').innerHTML = b.selecoes.map((sel, idx) => {
