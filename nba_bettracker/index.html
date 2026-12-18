@@ -271,7 +271,48 @@
     </section>
 
   </main>
+<!-- Modal de Edição de Bilhete -->
+  <div id="modal-editar-bilhete" class="fixed inset-0 z-50 hidden bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-slate-900 border border-slate-800 rounded-2xl w-full max-w-lg max-h-[90vh] overflow-y-auto p-4 sm:p-5 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+        <h3 id="titulo-modal-editar" class="text-base font-bold text-white">✏️ Editar Bilhete</h3>
+        <button type="button" onclick="fecharModalEdicao()" class="text-slate-400 hover:text-white text-lg font-bold px-2">✕</button>
+      </div>
 
+      <form onsubmit="salvarEdicaoBilhete(event)" class="space-y-4">
+        <input type="hidden" id="edit-bilhete-id" />
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs text-slate-400 mb-1">Valor Apostado (R$)</label>
+            <input type="number" step="0.01" min="0.01" id="edit-valor" required
+              class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-emerald-500" />
+          </div>
+          <div>
+            <label class="block text-xs text-slate-400 mb-1">Odd Total</label>
+            <input type="number" step="0.01" min="1.01" id="edit-odd" required
+              class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-emerald-500" />
+          </div>
+        </div>
+
+        <div class="space-y-2.5">
+          <label class="block text-xs font-semibold text-slate-300">Seleções (Mercado e Meta)</label>
+          <div id="edit-container-selecoes" class="space-y-2.5"></div>
+        </div>
+
+        <div class="flex justify-end gap-2 pt-3 border-t border-slate-800">
+          <button type="button" onclick="fecharModalEdicao()"
+            class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-300 transition">
+            Cancelar
+          </button>
+          <button type="submit"
+            class="px-5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-bold transition">
+            Salvar Alterações
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
   <!-- Toast de Notificação -->
   <div id="toast" class="fixed bottom-4 left-4 right-4 sm:left-auto sm:right-5 sm:bottom-5 z-50 hidden bg-slate-800 border border-emerald-500/50 text-white px-4 py-3 rounded-xl shadow-2xl text-xs sm:text-sm font-medium text-center sm:text-left">
   </div>
@@ -806,6 +847,10 @@
                   class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-200 transition flex items-center gap-1.5">
                   📋 WhatsApp
                 </button>
+                <button onclick="abrirModalEdicao('${bilhete.id}')" title="Editar bilhete"
+                  class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-sky-500/20 text-slate-300 hover:text-sky-300 border border-slate-700 hover:border-sky-500/40 text-xs font-semibold transition">
+                  ✏️ Editar
+                </button>
                 <button onclick="excluirBilhete('${bilhete.id}')" title="Excluir bilhete"
                   class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-rose-500/20 text-slate-400 hover:text-rose-400 border border-slate-700 hover:border-rose-500/40 text-xs font-semibold transition">
                   🗑️ Excluir
@@ -1247,13 +1292,13 @@
       const jogadoresUsados = new Set();
 
       linhas.forEach((linha, idx) => {
-         // Ignora linhas com reticências (nomes de times cortados) ou símbolos estranhos de escudo
+        // Ignora linhas com reticências (nomes de times cortados) ou símbolos estranhos de escudo
         if (linha.includes('...') || /©|®|™/.test(linha)) return;
 
         // Ignora nomes de times da NBA quando aparecem sozinhos
         const timesIgnorar = /Indiana|Golden St|Lakers|Celtics|Bucks|Mavericks|Suns|Warriors|Pacers|Sixers|76ers|Knicks|Nuggets|Clippers|Heat|Bulls|Rockets|Grizzlies|Spurs|Pelicans|Kings|Hawks|Raptors|Cavaliers|Magic|Pistons|Hornets|Wizards|Nets|Jazz|Timberwolves|Thunder|Blazers/i;
         if (timesIgnorar.test(linha) && !/\b(mais|menos|over|under|\d+[.,]5)\b/i.test(linha)) return;
-        
+
         const linhaNorm = normalizarTexto(linha);
         const janelaCurta = [linhas[idx - 1] || '', linha, linhas[idx + 1] || ''].join(' | ');
         const janelaCurtaNorm = normalizarTexto(janelaCurta);
@@ -1496,6 +1541,7 @@
                   <button onclick="encerrarBilhete('${b.id}', 'PUSH')" class="px-2 py-1 rounded bg-slate-700/60 text-slate-200 text-xs font-bold">Push</button>
                   <button onclick="encerrarBilhete('${b.id}', 'RED')" class="px-2 py-1 rounded bg-rose-500/20 text-rose-400 text-xs font-bold">Red</button>
                 ` : ''}
+                <button onclick="abrirModalEdicao('${b.id}')" class="px-2 py-1 rounded bg-slate-800 hover:bg-sky-500/20 text-slate-300 hover:text-sky-300 text-xs font-semibold">Editar</button>
                 <button onclick="excluirBilhete('${b.id}')" class="px-2 py-1 rounded bg-slate-800 hover:bg-rose-500/20 text-slate-400 hover:text-rose-400 text-xs font-semibold">Excluir</button>
               </div>
             </div>
@@ -1552,6 +1598,98 @@
           }
         }
       });
+    }
+
+function abrirModalEdicao(id) {
+      const b = bilhetes.find(item => item.id === id);
+      if (!b) return;
+
+      document.getElementById('edit-bilhete-id').value = b.id;
+      document.getElementById('titulo-modal-editar').textContent = `✏️ Editar Bilhete #${b.numero}`;
+      document.getElementById('edit-valor').value = b.valor;
+      document.getElementById('edit-odd').value = b.odd;
+
+      const mercados = [
+        { val: 'Pontos', label: 'Pontos' },
+        { val: 'Rebotes', label: 'Rebotes' },
+        { val: 'Assistências', label: 'Assistências' },
+        { val: 'Cestas de 3', label: 'Cestas de 3' },
+        { val: 'PR (Pts+Reb)', label: 'Pts + Reb (PR)' },
+        { val: 'PA (Pts+Ast)', label: 'Pts + Ast (PA)' },
+        { val: 'RA (Reb+Ast)', label: 'Reb + Ast (RA)' },
+        { val: 'PRA (Pts+Reb+Ast)', label: 'PRA (Pts+Reb+Ast)' }
+      ];
+
+      const container = document.getElementById('edit-container-selecoes');
+      container.innerHTML = b.selecoes.map((sel, idx) => {
+        const opcoes = mercados.map(m =>
+          `<option value="${m.val}" ${sel.mercado === m.val ? 'selected' : ''}>${m.label}</option>`
+        ).join('');
+
+        return `
+          <div class="p-3 rounded-xl bg-slate-950/70 border border-slate-800 space-y-2 edit-sel-row" data-idx="${idx}">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold text-white">${sel.jogador}</span>
+              <span class="text-[11px] text-slate-400">${sel.timeCasa} x ${sel.timeFora}</span>
+            </div>
+            <div class="grid grid-cols-3 gap-2">
+              <div class="col-span-2">
+                <label class="block text-[10px] text-slate-400 mb-1">Mercado</label>
+                <select class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2 py-1.5 text-xs text-white focus:border-emerald-500 focus:outline-none edit-sel-mercado">
+                  ${opcoes}
+                </select>
+              </div>
+              <div>
+                <label class="block text-[10px] text-slate-400 mb-1">Meta</label>
+                <input type="number" min="1" value="${sel.meta}" required
+                  class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2 py-1.5 text-xs font-semibold text-white focus:border-emerald-500 focus:outline-none edit-sel-meta" />
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      document.getElementById('modal-editar-bilhete').classList.remove('hidden');
+    }
+
+    function fecharModalEdicao() {
+      document.getElementById('modal-editar-bilhete').classList.add('hidden');
+    }
+
+    function salvarEdicaoBilhete(event) {
+      event.preventDefault();
+      const id = document.getElementById('edit-bilhete-id').value;
+      const b = bilhetes.find(item => item.id === id);
+      if (!b) return;
+
+      b.valor = parseFloat(document.getElementById('edit-valor').value);
+      b.odd = parseFloat(document.getElementById('edit-odd').value);
+
+      const rows = document.querySelectorAll('#edit-container-selecoes .edit-sel-row');
+      rows.forEach(row => {
+        const idx = parseInt(row.dataset.idx, 10);
+        const sel = b.selecoes[idx];
+        if (!sel) return;
+
+        sel.mercado = row.querySelector('.edit-sel-mercado').value;
+        sel.meta = parseInt(row.querySelector('.edit-sel-meta').value, 10);
+
+        if (sel.atual >= sel.meta) {
+          sel.perdida = false;
+        } else if (sel.quarto === 'FIM') {
+          sel.perdida = true;
+        } else {
+          sel.perdida = false;
+        }
+      });
+
+      salvarNoLocalStorage();
+      atualizarTudo();
+      if (!document.getElementById('aba-historico').classList.contains('hidden')) {
+        renderizarGraficoBanca();
+      }
+      fecharModalEdicao();
+      mostrarToast(`✅ Bilhete #${b.numero} atualizado!`);
     }
 
     function formatarMoeda(valor) {
