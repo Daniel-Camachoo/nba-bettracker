@@ -1152,11 +1152,8 @@
       const selecoes = [];
       const selecoesUsadas = new Set();
 
-      linhas.forEach((linha, idx) => {
+     linhas.forEach((linha, idx) => {
         if (linha.includes('...') || /©|®|™/.test(linha)) return;
-
-        const timesIgnorar = /Indiana|Golden St|Lakers|Celtics|Bucks|Mavericks|Suns|Warriors|Pacers|Sixers|76ers|Knicks|Nuggets|Clippers|Heat|Bulls|Rockets|Grizzlies|Spurs|Pelicans|Kings|Hawks|Raptors|Cavaliers|Magic|Pistons|Hornets|Wizards|Nets|Jazz|Timberwolves|Thunder|Blazers/i;
-        if (timesIgnorar.test(linha) && !/\b(mais|menos|over|under|\d+[.,]5)\b/i.test(linha)) return;
 
         const linhaNorm = normalizarTexto(linha);
         const linhaAnterior = linhas[idx - 1] || '';
@@ -1165,6 +1162,9 @@
         const parVizinho = [linha, linhaSeguinte].join(' ');
         const jogoDetectado = extrairJogoDoTexto(parVizinho) || extrairJogoDoTexto(linha);
         if (jogoDetectado) jogoCorrente = jogoDetectado;
+
+        const timesIgnorar = /Indiana|Golden St|Lakers|Celtics|Bucks|Mavericks|Suns|Warriors|Pacers|Sixers|76ers|Knicks|Nuggets|Clippers|Heat|Bulls|Rockets|Grizzlies|Spurs|Pelicans|Kings|Hawks|Raptors|Cavaliers|Magic|Pistons|Hornets|Wizards|Nets|Jazz|Timberwolves|Thunder|Blazers/i;
+        if (timesIgnorar.test(linha) && !/\b(mais|menos|over|under|\d+[.,]5)\b/i.test(linha)) return;
 
         const jogadorCatalogo = catalogoJogadores.find(item => {
           const nomeNorm = normalizarTexto(item.jogador);
