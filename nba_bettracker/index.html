@@ -1135,19 +1135,22 @@
       else if (matchValorLinha) valor = parseFloat(matchValorLinha[1].replace(',', '.'));
 
       let odd = '';
-      const matchOddTotal = texto.match(/(?:cotacoes\s+totais|odd\s+total)\s*[:\-]?\s*(\d+[.,]\d{1,2})/i);
-      const matchOddSeta = texto.match(/»\s*(\d+[.,]\d{1,2})/);
-      const matchOddLabel = texto.match(/(?:odd|cotacao|@)\s*[:\-]?\s*(\d+[.,]\d{1,2})/i);
+      // Usa textoNorm (sem acentos: "cotacoes totais") e também busca odd com ">" ou "»"
+      const matchOddTotal = textoNorm.match(/(?:cotacoes\s+totais|odd\s+total)\s*[:\-]?\s*(\d+[.,]\d{1,2})/i);
+      const matchOddSeta = texto.match(/[>»›]\s*(\d+[.,]\d{1,2})/);
+      const matchOddLabel = textoNorm.match(/(?:odd|cotacao|@)\s*[:\-]?\s*(\d+[.,]\d{1,2})/i);
+
       if (matchOddTotal) odd = parseFloat(matchOddTotal[1].replace(',', '.'));
       else if (matchOddSeta) odd = parseFloat(matchOddSeta[1].replace(',', '.'));
       else if (matchOddLabel) odd = parseFloat(matchOddLabel[1].replace(',', '.'));
       else {
-        const decimais = Array.from(texto.matchAll(/\b(\d+[.,]\d{2})\b/g))
+        // Remove valores em R$ antes de procurar uma odd solta (para nunca pegar o Ganho possível)
+        const textoSemRS = texto.replace(/R\$\s*\d+(?:[.,]\d{1,2})?/gi, ' ');
+        const decimais = Array.from(textoSemRS.matchAll(/\b(\d+[.,]\d{2})\b/g))
           .map(m => parseFloat(m[1].replace(',', '.')))
           .filter(n => n > 1.01 && n < 500);
         if (decimais.length > 0) odd = decimais[decimais.length - 1];
       }
-
       let jogoCorrente = extrairJogoDoTexto(linhas.slice(0, 6).join(' ')) || '';
       const selecoes = [];
       const selecoesUsadas = new Set();
