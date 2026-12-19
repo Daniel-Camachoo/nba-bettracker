@@ -10,6 +10,7 @@ HEADERS = {
 
 URL_SCOREBOARD = "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard"
 URL_SUMMARY = "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/summary?event={event_id}"
+FUSO_BR = timezone(timedelta(hours=-3))
 
 
 def mapear_quarto(period, state):
@@ -22,6 +23,16 @@ def mapear_quarto(period, state):
     if period == 3:
         return "3º Q"
     return "4º Q"
+
+
+def formatar_horario_br(iso_str):
+    if not iso_str:
+        return ""
+    try:
+        dt_utc = datetime.fromisoformat(iso_str.replace("Z", "+00:00"))
+        return dt_utc.astimezone(FUSO_BR).strftime("%H:%M")
+    except Exception:
+        return ""
 
 
 def coletar_dados_nba():
@@ -37,7 +48,9 @@ def coletar_dados_nba():
         status_obj = ev.get("status", {})
         state = status_obj.get("type", {}).get("state", "pre")  # pre, in, post
         period = int(status_obj.get("period") or 0)
+        relogio = status_obj.get("displayClock") or ""  # ex: "07:42" (regressivo NBA)
         quarto = mapear_quarto(period, state)
+        horario_br = formatar_horario_br(ev.get("date"))
 
         competitions = ev.get("competitions", [])
         if not competitions:
@@ -61,6 +74,8 @@ def coletar_dados_nba():
             "timeFora": time_fora,
             "placarFora": placar_fora,
             "quarto": quarto,
+            "relogio": relogio if state == "in" else "",
+            "horario": horario_br,
             "status": status_num
         })
 
@@ -80,6 +95,7 @@ def coletar_dados_nba():
 
                     stats_obj = statistics_list[0]
                     labels = stats_obj.get("labels", [])  # ex: ['MIN', 'PTS', 'FG', '3PT', 'FT', 'REB', 'AST', ...]
+                    idx_min = labels.index("MIN") if "MIN" in labels else -1
                     idx_pts = labels.index("PTS") if "PTS" in labels else -1
                     idx_reb = labels.index("REB") if "REB" in labels else -1
                     idx_ast = labels.index("AST") if "AST" in labels else -1
@@ -101,6 +117,7 @@ def coletar_dados_nba():
                             except ValueError:
                                 return 0
 
+                        minutos = str(vals[idx_min]).strip() if (0 <= idx_min < len(vals)) else ""
                         pts = pegar_int(idx_pts)
                         reb = pegar_int(idx_reb)
                         ast = pegar_int(idx_ast)
@@ -115,6 +132,8 @@ def coletar_dados_nba():
                             "timeFora": time_fora,
                             "placarFora": placar_fora,
                             "quarto": quarto,
+                            "relogio": relogio if state == "in" else "",
+                            "minutos": minutos,
                             "emQuadra": em_quadra,
                             "encerrado": state == "post",
                             "stats": {
@@ -131,8 +150,7 @@ def coletar_dados_nba():
             except Exception:
                 continue
 
-    fuso_br = timezone(timedelta(hours=-3))
-    agora_br = datetime.now(fuso_br).strftime("%d/%m/%Y %H:%M:%S")
+    agora_br = datetime.now(FUSO_BR).strftime("%d/%m/%Y %H:%M:%S")
 
     return {
         "atualizadoEm": agora_br,
