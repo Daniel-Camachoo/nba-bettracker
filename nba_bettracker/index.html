@@ -84,18 +84,14 @@
 
       <!-- Abas -->
       <nav class="flex gap-2 mt-3 pt-3 border-t border-slate-800/80 overflow-x-auto no-scrollbar">
-        <button id="tab-btn-aovivo" onclick="mudarAba('aovivo')"
+        <button id="tab-btn-apostas" onclick="mudarAba('apostas')"
           class="tab-btn px-3 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-emerald-500 text-slate-950 transition flex items-center gap-1.5 whitespace-nowrap">
-          <span>🔴 Ao Vivo</span>
+          <span>🧾 Apostas</span>
           <span id="badge-pendentes" class="px-1.5 py-0.5 text-[11px] rounded-full bg-slate-950/20 font-bold">0</span>
         </button>
         <button id="tab-btn-novo" onclick="mudarAba('novo')"
           class="tab-btn px-3 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-medium text-slate-300 hover:bg-slate-800 transition whitespace-nowrap">
           ➕ Novo Bilhete
-        </button>
-        <button id="tab-btn-apostas" onclick="mudarAba('apostas')"
-          class="tab-btn px-3 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-medium text-slate-300 hover:bg-slate-800 transition whitespace-nowrap">
-          🧾 Apostas
         </button>
         <button id="tab-btn-historico" onclick="mudarAba('historico')"
           class="tab-btn px-3 sm:px-4 py-2 rounded-lg text-xs sm:text-sm font-medium text-slate-300 hover:bg-slate-800 transition whitespace-nowrap">
@@ -114,32 +110,60 @@
   ====================================================================== -->
   <main class="max-w-6xl mx-auto px-3 sm:px-4 py-4 sm:py-6">
 
-    <!-- ABA 1: PAINEL AO VIVO (NBA) -->
-    <section id="aba-aovivo" class="space-y-4 sm:space-y-6">
-      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-slate-900 border border-slate-800 p-3.5 sm:p-4 rounded-2xl">
-        <div>
-          <h2 class="text-sm sm:text-base font-bold text-white">Bilhetes Ativos & Placares da Rodada</h2>
-          <p id="status-sincronizacao-nba" class="text-[11px] sm:text-xs text-slate-400">
-            Ajuste stats na mão ou clique em Buscar Dados Reais (<code class="text-slate-200">/api/nba</code>).
-          </p>
-        </div>
-
-        <div class="flex flex-col sm:flex-row sm:items-center gap-2 w-full sm:w-auto">
-          <label class="flex items-center justify-center sm:justify-start gap-2 text-xs text-slate-300 bg-slate-850 border border-slate-700 px-3 py-2.5 rounded-xl cursor-pointer select-none">
-            <input type="checkbox" id="filtro-apenas-pendentes" onchange="renderizarPainelAoVivo()" class="accent-emerald-500 rounded">
-            <span>Mostrar apenas pendentes</span>
-          </label>
-
+    <!-- ABA 1: ABA APOSTAS -->
+     <!-- ABA 1: APOSTAS & PAINEL AO VIVO -->
+    <section id="aba-apostas" class="space-y-4 sm:space-y-5">
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-5 space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h2 class="text-sm sm:text-base font-bold text-white">🧾 Apostas & Acompanhamento Ao Vivo</h2>
+            <p id="status-sincronizacao-nba" class="text-[11px] sm:text-xs text-slate-400">
+              Ajuste stats na mão ou clique em Buscar Dados Reais (<code class="text-slate-200">/api/nba</code>).
+            </p>
+          </div>
           <button onclick="buscarDadosReaisJSON()"
-            class="w-full sm:w-auto justify-center px-3.5 py-2.5 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold text-xs sm:text-sm transition shadow-lg shadow-sky-500/10 flex items-center gap-1.5">
+            class="w-full sm:w-auto justify-center px-3.5 py-2 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold text-xs sm:text-sm transition shadow-lg shadow-sky-500/10 flex items-center gap-1.5">
             <span>🌐 Buscar Dados Reais</span>
           </button>
         </div>
+
+        <!-- Filtros de Período (agora EM CIMA) -->
+        <div class="flex flex-wrap items-center gap-2 pt-2 border-t border-slate-800">
+          <div class="flex gap-1.5 overflow-x-auto no-scrollbar">
+            <button onclick="mudarPeriodo('TUDO')" class="periodo-btn px-2.5 py-1 rounded-lg text-xs font-semibold bg-emerald-500 text-slate-950" data-periodo="TUDO">Tudo</button>
+            <button onclick="mudarPeriodo('HOJE')" class="periodo-btn px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-800 text-slate-300" data-periodo="HOJE">Hoje</button>
+            <button onclick="mudarPeriodo('SEMANA')" class="periodo-btn px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-800 text-slate-300" data-periodo="SEMANA">7 dias</button>
+            <button onclick="mudarPeriodo('MES')" class="periodo-btn px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-800 text-slate-300" data-periodo="MES">Mês</button>
+            <button onclick="mudarPeriodo('ANO')" class="periodo-btn px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-800 text-slate-300" data-periodo="ANO">Ano</button>
+          </div>
+          <div class="flex items-center gap-1.5 text-xs text-slate-400">
+            <input type="date" id="data-inicio-apostas" onchange="aplicarIntervaloDatas('apostas')" class="bg-slate-950 border border-slate-700 rounded-lg px-2 py-1 text-xs text-white" />
+            <span>até</span>
+            <input type="date" id="data-fim-apostas" onchange="aplicarIntervaloDatas('apostas')" class="bg-slate-950 border border-slate-700 rounded-lg px-2 py-1 text-xs text-white" />
+          </div>
+        </div>
+
+        <!-- Filtros de Status (agora EMBAIXO, com Ao Vivo) -->
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-800">
+          <div class="flex gap-1.5 overflow-x-auto no-scrollbar">
+            <button onclick="filtrarHistorico('AO_VIVO', this)" class="filtro-hist-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-700 text-white whitespace-nowrap">🔴 Ao Vivo</button>
+            <button onclick="filtrarHistorico('TODOS', this)" class="filtro-hist-btn px-3 py-1.5 rounded-lg text-xs font-medium text-slate-400 hover:bg-slate-800 whitespace-nowrap">Todos</button>
+            <button onclick="filtrarHistorico('PENDENTE', this)" class="filtro-hist-btn px-3 py-1.5 rounded-lg text-xs font-medium text-slate-400 hover:bg-slate-800 whitespace-nowrap">Pendentes</button>
+            <button onclick="filtrarHistorico('GREEN', this)" class="filtro-hist-btn px-3 py-1.5 rounded-lg text-xs font-medium text-slate-400 hover:bg-slate-800 whitespace-nowrap">Green</button>
+            <button onclick="filtrarHistorico('RED', this)" class="filtro-hist-btn px-3 py-1.5 rounded-lg text-xs font-medium text-slate-400 hover:bg-slate-800 whitespace-nowrap">Red</button>
+            <button onclick="filtrarHistorico('PUSH', this)" class="filtro-hist-btn px-3 py-1.5 rounded-lg text-xs font-medium text-slate-400 hover:bg-slate-800 whitespace-nowrap">Push</button>
+          </div>
+          <label id="box-filtro-pendentes" class="flex items-center gap-2 text-xs text-slate-300 bg-slate-850 border border-slate-700 px-3 py-1.5 rounded-xl cursor-pointer select-none">
+            <input type="checkbox" id="filtro-apenas-pendentes" onchange="renderizarPainelAoVivo()" class="accent-emerald-500 rounded">
+            <span>Só seleções pendentes</span>
+          </label>
+        </div>
+
+        <div id="lista-grupos-aovivo" class="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-5"></div>
+        <div id="lista-historico" class="hidden space-y-3"></div>
       </div>
-
-      <div id="lista-grupos-aovivo" class="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-5"></div>
     </section>
-
+    
     <!-- ABA 2: NOVO BILHETE / LEITURA DE PRINT (OCR REAL) -->
     <section id="aba-novo" class="hidden space-y-6">
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-6">
@@ -230,40 +254,6 @@
           </form>
         </div>
 
-      </div>
-    </section>
-
-    <!-- ABA 3: APOSTAS (LISTA SEM GRÁFICO + FILTRO DE DATA) -->
-    <section id="aba-apostas" class="hidden space-y-5">
-      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-5 space-y-4">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <h2 class="text-sm sm:text-base font-bold text-white">🧾 Apostas</h2>
-          <div class="flex gap-1.5 overflow-x-auto no-scrollbar">
-            <button onclick="filtrarHistorico('TODOS', this)" class="filtro-hist-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-700 text-white whitespace-nowrap">Todos</button>
-            <button onclick="filtrarHistorico('PENDENTE', this)" class="filtro-hist-btn px-3 py-1.5 rounded-lg text-xs font-medium text-slate-400 hover:bg-slate-800 whitespace-nowrap">Pendentes</button>
-            <button onclick="filtrarHistorico('GREEN', this)" class="filtro-hist-btn px-3 py-1.5 rounded-lg text-xs font-medium text-slate-400 hover:bg-slate-800 whitespace-nowrap">Green</button>
-            <button onclick="filtrarHistorico('RED', this)" class="filtro-hist-btn px-3 py-1.5 rounded-lg text-xs font-medium text-slate-400 hover:bg-slate-800 whitespace-nowrap">Red</button>
-            <button onclick="filtrarHistorico('PUSH', this)" class="filtro-hist-btn px-3 py-1.5 rounded-lg text-xs font-medium text-slate-400 hover:bg-slate-800 whitespace-nowrap">Push</button>
-          </div>
-        </div>
-
-        <!-- Filtro de Período (Apostas) -->
-        <div class="flex flex-wrap items-center gap-2 pt-2 border-t border-slate-800">
-          <div class="flex gap-1.5 overflow-x-auto no-scrollbar">
-            <button onclick="mudarPeriodo('TUDO')" class="periodo-btn px-2.5 py-1 rounded-lg text-xs font-semibold bg-emerald-500 text-slate-950" data-periodo="TUDO">Tudo</button>
-            <button onclick="mudarPeriodo('HOJE')" class="periodo-btn px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-800 text-slate-300" data-periodo="HOJE">Hoje</button>
-            <button onclick="mudarPeriodo('SEMANA')" class="periodo-btn px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-800 text-slate-300" data-periodo="SEMANA">7 dias</button>
-            <button onclick="mudarPeriodo('MES')" class="periodo-btn px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-800 text-slate-300" data-periodo="MES">Mês</button>
-            <button onclick="mudarPeriodo('ANO')" class="periodo-btn px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-800 text-slate-300" data-periodo="ANO">Ano</button>
-          </div>
-          <div class="flex items-center gap-1.5 text-xs text-slate-400">
-            <input type="date" id="data-inicio-apostas" onchange="aplicarIntervaloDatas('apostas')" class="bg-slate-950 border border-slate-700 rounded-lg px-2 py-1 text-xs text-white" />
-            <span>até</span>
-            <input type="date" id="data-fim-apostas" onchange="aplicarIntervaloDatas('apostas')" class="bg-slate-950 border border-slate-700 rounded-lg px-2 py-1 text-xs text-white" />
-          </div>
-        </div>
-
-        <div id="lista-historico" class="space-y-3"></div>
       </div>
     </section>
 
@@ -471,7 +461,7 @@
     const DADOS_INICIAIS = [];
 
     let bilhetes = [];
-    let filtroHistoricoAtual = 'TODOS';
+    let filtroHistoricoAtual = 'AO_VIVO';
     let bancaInicialConfig = localStorage.getItem(BANCA_KEY);
     let filtroPeriodoAtual = 'TUDO';
     let dataInicioFiltro = '';
@@ -606,6 +596,7 @@
               sel.timeFora = infoJogo.timeFora;
               sel.placarFora = infoJogo.placarFora;
               if (QUARTOS.includes(infoJogo.quarto)) sel.quarto = infoJogo.quarto;
+              sel.relogio = infoJogo.relogio || '';
             }
 
             if (infoJogador && infoJogador.stats) {
@@ -627,6 +618,7 @@
 
               if (atualizou) {
                 sel.emQuadra = Boolean(infoJogador.emQuadra);
+                sel.minutos = infoJogador.minutos || '';
 
                 if (infoJogador.encerrado || sel.quarto === 'FIM') {
                   sel.quarto = 'FIM';
@@ -705,11 +697,13 @@
             badgeStatus = `<span class="text-xs font-medium text-amber-400">⏳ Faltam ${sel.meta - sel.atual}</span>`;
           }
 
+          const textoRelogio = (sel.quarto !== 'FIM' && sel.relogio) ? ` • ${sel.relogio}` : '';
+          const textoMinutos = sel.minutos ? ` (${sel.minutos} min)` : '';
           const statusQuadra = sel.quarto === 'FIM'
-            ? `<span class="text-[11px] text-slate-400">Encerrado</span>`
+            ? `<span class="text-[11px] text-slate-400">Encerrado${textoMinutos}</span>`
             : sel.emQuadra
-              ? `<span class="inline-flex items-center gap-1.5 text-[11px] text-emerald-400 font-medium"><span class="w-2 h-2 rounded-full bg-emerald-400 pulse-dot"></span>Em quadra</span>`
-              : `<span class="text-[11px] text-slate-400">No banco</span>`;
+              ? `<span class="inline-flex items-center gap-1.5 text-[11px] text-emerald-400 font-medium"><span class="w-2 h-2 rounded-full bg-emerald-400 pulse-dot"></span>Em quadra${textoMinutos}${textoRelogio}</span>`
+              : `<span class="text-[11px] text-slate-400">No banco${textoMinutos}${textoRelogio}</span>`;
 
           const opcoesQuarto = QUARTOS.map(q =>
             `<option value="${q}" ${sel.quarto === q ? 'selected' : ''}>${q}</option>`
@@ -1196,7 +1190,7 @@
         if (decimais.length > 0) odd = decimais[decimais.length - 1];
       }
 
-     let jogoCorrente = extrairJogoDoTexto(linhas.slice(0, 6).join(' ')) || extrairJogoDoTexto(texto) || '';
+      let jogoCorrente = extrairJogoDoTexto(linhas.slice(0, 6).join(' ')) || extrairJogoDoTexto(texto) || '';
       const selecoes = [];
       const selecoesUsadas = new Set();
 
@@ -1342,7 +1336,7 @@
       adicionarLinhaSelecao();
 
       atualizarTudo();
-      mudarAba('aovivo');
+      mudarAba('apostas');
       mostrarToast(`✅ Bilhete #${maiorNumero + 1} salvo no Painel Ao Vivo!`);
     }
 
@@ -1366,18 +1360,38 @@
       else mostrarToast(`↺ Bilhete #${bilhete.numero} marcado como PUSH (reembolso).`);
     }
 
-    function filtrarHistorico(filtro, botaoClicado) {
-      filtroHistoricoAtual = filtro;
-      document.querySelectorAll('.filtro-hist-btn').forEach(btn => {
-        btn.classList.remove('bg-slate-700', 'text-white', 'font-semibold');
-        btn.classList.add('text-slate-400', 'font-medium');
+    function reabrirBilhete(id) {
+      const bilhete = bilhetes.find(b => b.id === id);
+      if (!bilhete) return;
+      bilhete.status = 'PENDENTE';
+      bilhete.selecoes.forEach(s => {
+        if (s.quarto === 'FIM') s.quarto = '4º Q';
+        s.perdida = false;
       });
-      if (botaoClicado) {
-        botaoClicado.classList.add('bg-slate-700', 'text-white', 'font-semibold');
-        botaoClicado.classList.remove('text-slate-400', 'font-medium');
-      }
-      renderizarHistorico();
+      salvarNoLocalStorage();
+      atualizarTudo();
+      if (!document.getElementById('aba-historico').classList.contains('hidden')) renderizarGraficoBanca();
+      mostrarToast(`↺ Bilhete #${bilhete.numero} reaberto para Ao Vivo!`);
     }
+
+    function filtrarHistorico(filtro, botaoClicado) {
+   filtroHistoricoAtual = filtro;
+   document.querySelectorAll('.filtro-hist-btn').forEach(btn => {
+     const ativo = btn === botaoClicado;
+     btn.classList.toggle('bg-slate-700', ativo);
+     btn.classList.toggle('text-white', ativo);
+     btn.classList.toggle('font-semibold', ativo);
+     btn.classList.toggle('text-slate-400', !ativo);
+     btn.classList.toggle('font-medium', !ativo);
+   });
+
+   const ehAoVivo = filtro === 'AO_VIVO';
+   document.getElementById('lista-grupos-aovivo').classList.toggle('hidden', !ehAoVivo);
+   document.getElementById('box-filtro-pendentes').classList.toggle('hidden', !ehAoVivo);
+   document.getElementById('lista-historico').classList.toggle('hidden', ehAoVivo);
+   if (ehAoVivo) renderizarPainelAoVivo();
+   else renderizarHistorico();
+ }
 
     function parseDataBR(dataStr) {
       if (!dataStr) return null;
@@ -1481,7 +1495,7 @@
     }
 
     function mudarAba(nomeAba) {
-      ['aovivo', 'novo', 'apostas', 'historico', 'jogos'].forEach(aba => {
+      ['novo', 'apostas', 'historico', 'jogos'].forEach(aba => {
         document.getElementById(`aba-${aba}`)?.classList.add('hidden');
         const btn = document.getElementById(`tab-btn-${aba}`);
         if (btn) {
@@ -1562,9 +1576,9 @@
                   <button onclick="encerrarBilhete('${b.id}', 'GREEN')" class="px-2 py-1 rounded bg-emerald-500/20 text-emerald-400 text-xs font-bold">Green</button>
                   <button onclick="encerrarBilhete('${b.id}', 'PUSH')" class="px-2 py-1 rounded bg-slate-700/60 text-slate-200 text-xs font-bold">Push</button>
                   <button onclick="encerrarBilhete('${b.id}', 'RED')" class="px-2 py-1 rounded bg-rose-500/20 text-rose-400 text-xs font-bold">Red</button>
-                ` : ''}
+                ` : `<button onclick="reabrirBilhete('${b.id}')" class="px-2 py-1 rounded bg-amber-500/20 text-amber-300 text-xs font-bold">↺ Reabrir</button>`}
                 <button onclick="abrirModalEdicao('${b.id}')" class="px-2 py-1 rounded bg-slate-800 hover:bg-sky-500/20 text-slate-300 hover:text-sky-300 text-xs font-semibold">Editar</button>
-                <button onclick="excluirBilhete('${b.id}')" class="px-2 py-1 rounded bg-slate-800 hover:bg-rose-500/20 text-slate-400 hover:text-rose-400 text-xs font-semibold">Excluir</button>
+             <button onclick="excluirBilhete('${b.id}')" class="px-2 py-1 rounded bg-slate-800 hover:bg-rose-500/20 text-slate-400 hover:text-rose-400 text-xs font-semibold">Excluir</button>
               </div>
             </div>
           </div>
@@ -1594,14 +1608,19 @@
 
       const ctx = document.getElementById('grafico-banca').getContext('2d');
       const encerrados = [...filtrados].reverse().filter(b => b.status === 'GREEN' || b.status === 'RED');
+      const lucroPorDia = new Map();
+      encerrados.forEach(b => {
+        const delta = b.status === 'GREEN' ? (b.valor * b.odd) - b.valor : -b.valor;
+        lucroPorDia.set(b.data, (lucroPorDia.get(b.data) || 0) + delta);
+      });
+
       let saldoAcumulado = m.bancaRef;
       const labels = ['Início'];
       const pontos = [saldoAcumulado];
 
-      encerrados.forEach(b => {
-        if (b.status === 'GREEN') saldoAcumulado += (b.valor * b.odd) - b.valor;
-        else saldoAcumulado -= b.valor;
-        labels.push(`#${b.numero}`);
+      lucroPorDia.forEach((deltaDia, dataStr) => {
+        saldoAcumulado += deltaDia;
+        labels.push(dataStr.slice(0, 5)); // ex: "19/12"
         pontos.push(Number(saldoAcumulado.toFixed(2)));
       });
 
@@ -1644,11 +1663,11 @@
       }
       if (statusEl) statusEl.textContent = `${jogosDoDiaCache.length} jogo(s) encontrado(s) hoje na ESPN.`;
       container.innerHTML = jogosDoDiaCache.map(j => {
-        const badge = j.status === 2
-          ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-400">AO VIVO • ${j.quarto}</span>`
+       const badge = j.status === 2
+          ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-400">AO VIVO • ${j.quarto}${j.relogio ? ` ${j.relogio}` : ''}</span>`
           : j.status === 3
             ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded bg-slate-700 text-slate-300">ENCERRADO</span>`
-            : `<span class="text-[10px] font-bold px-2 py-0.5 rounded bg-sky-500/15 text-sky-400">AGENDADO</span>`;
+            : `<span class="text-[10px] font-bold px-2 py-0.5 rounded bg-sky-500/15 text-sky-400">AGENDADO${j.horario ? ` • ${j.horario}` : ''}</span>`;
         return `
           <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-3">
             <div class="flex items-center justify-between">${badge}</div>
