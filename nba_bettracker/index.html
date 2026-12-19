@@ -590,14 +590,29 @@
             const chaveSel = `${sel.timeCasa}x${sel.timeFora}`;
             const infoJogo = infoJogador || mapaJogos[chaveSel];
 
-            if (infoJogo) {
-              sel.timeCasa = infoJogo.timeCasa;
-              sel.placarCasa = infoJogo.placarCasa;
-              sel.timeFora = infoJogo.timeFora;
-              sel.placarFora = infoJogo.placarFora;
-              if (QUARTOS.includes(infoJogo.quarto)) sel.quarto = infoJogo.quarto;
-              sel.relogio = infoJogo.relogio || '';
-            }
+           if (infoJogo) {
+           sel.timeCasa = infoJogo.timeCasa;
+           sel.placarCasa = infoJogo.placarCasa;
+           sel.timeFora = infoJogo.timeFora;
+           sel.placarFora = infoJogo.placarFora;
+           sel.horarioJogo = infoJogo.horario || sel.horarioJogo || '';
+
+           if (infoJogo.status === 2) {
+             sel.jogoIniciado = true;
+             if (QUARTOS.includes(infoJogo.quarto)) sel.quarto = infoJogo.quarto;
+             sel.relogio = infoJogo.relogio || '';
+           } else if (infoJogo.status === 3) {
+             sel.jogoIniciado = true;
+             sel.quarto = 'FIM';
+             sel.relogio = '';
+             sel.emQuadra = false;
+           } else {
+             sel.jogoIniciado = false;
+             sel.quarto = 'PRE';
+             sel.relogio = '';
+             sel.emQuadra = false;
+           }
+         }
 
             if (infoJogador && infoJogador.stats) {
               let atualizou = false;
@@ -619,6 +634,7 @@
               if (atualizou) {
                 sel.emQuadra = Boolean(infoJogador.emQuadra);
                 sel.minutos = infoJogador.minutos || '';
+                
 
                 if (infoJogador.encerrado || sel.quarto === 'FIM') {
                   sel.quarto = 'FIM';
@@ -654,8 +670,18 @@
     function renderizarPainelAoVivo() {
       const container = document.getElementById('lista-grupos-aovivo');
       const apenasPendentes = document.getElementById('filtro-apenas-pendentes').checked;
-      const ativos = bilhetes.filter(b => b.status === 'PENDENTE');
-
+      const modoAoVivo = filtroHistoricoAtual === 'AO_VIVO';
+      const ativos = bilhetes.filter(b => {
+        if (b.status !== 'PENDENTE') return false;
+        if (!modoAoVivo) return true;
+        return b.selecoes.some(s =>
+          s.jogoIniciado ||
+          (s.quarto && s.quarto !== 'PRE') ||
+          s.placarCasa > 0 ||
+          s.placarFora > 0 ||
+          s.atual > 0
+        );
+      });
       if (ativos.length === 0) {
         container.innerHTML = `
           <div class="col-span-full bg-slate-900 border border-slate-800 rounded-2xl p-8 text-center">
@@ -699,12 +725,14 @@
 
           const textoRelogio = (sel.quarto !== 'FIM' && sel.relogio) ? ` • ${sel.relogio}` : '';
           const textoMinutos = sel.minutos ? ` (${sel.minutos} min)` : '';
-          const statusQuadra = sel.quarto === 'FIM'
-            ? `<span class="text-[11px] text-slate-400">Encerrado${textoMinutos}</span>`
-            : sel.emQuadra
-              ? `<span class="inline-flex items-center gap-1.5 text-[11px] text-emerald-400 font-medium"><span class="w-2 h-2 rounded-full bg-emerald-400 pulse-dot"></span>Em quadra${textoMinutos}${textoRelogio}</span>`
-              : `<span class="text-[11px] text-slate-400">No banco${textoMinutos}${textoRelogio}</span>`;
-
+          const naoIniciou = !sel.jogoIniciado && sel.quarto === 'PRE' && sel.placarCasa === 0 && sel.placarFora === 0 && sel.atual === 0;
+          const statusQuadra = naoIniciou
+            ? `<span class="text-[11px] text-sky-400 font-medium">🕒 ${sel.horarioJogo ? `Inicia ${sel.horarioJogo}` : 'Aguardando início'}</span>`
+            : sel.quarto === 'FIM'
+              ? `<span class="text-[11px] text-slate-400">Encerrado${textoMinutos}</span>`
+              : sel.emQuadra
+                ? `<span class="inline-flex items-center gap-1.5 text-[11px] text-emerald-400 font-medium"><span class="w-2 h-2 rounded-full bg-emerald-400 pulse-dot"></span>Em quadra${textoMinutos}${textoRelogio}</span>`
+                : `<span class="text-[11px] text-slate-400">No banco${textoMinutos}${textoRelogio}</span>`;
           const opcoesQuarto = QUARTOS.map(q =>
             `<option value="${q}" ${sel.quarto === q ? 'selected' : ''}>${q}</option>`
           ).join('');
@@ -1294,22 +1322,26 @@
       }
 
       const selecoes = Array.from(rows).map(row => {
-        const jogoRaw = row.querySelector('.inp-jogo').value.trim().toUpperCase();
-        const partes = jogoRaw.split(/X|VS|-|@/).map(p => p.trim()).filter(Boolean);
-        return {
-          jogador: row.querySelector('.inp-jogador').value.trim(),
-          timeCasa: partes[0] || 'CASA',
-          placarCasa: 0,
-          timeFora: partes[1] || 'FORA',
-          placarFora: 0,
-          mercado: row.querySelector('.inp-mercado').value,
-          meta: parseInt(row.querySelector('.inp-meta').value, 10),
-          atual: 0,
-          quarto: '1º Q',
-          emQuadra: true,
-          perdida: false
-        };
-      });
+     const jogoRaw = row.querySelector('.inp-jogo').value.trim().toUpperCase();
+     const partes = jogoRaw.split(/X|VS|-|@/).map(p => p.trim()).filter(Boolean);
+     return {
+       jogador: row.querySelector('.inp-jogador').value.trim(),
+       timeCasa: partes[0] || 'CASA',
+       placarCasa: 0,
+       timeFora: partes[1] || 'FORA',
+       placarFora: 0,
+       mercado: row.querySelector('.inp-mercado').value,
+       meta: parseInt(row.querySelector('.inp-meta').value, 10),
+       atual: 0,
+       quarto: 'PRE',
+       relogio: '',
+       horarioJogo: '',
+       minutos: '',
+       jogoIniciado: false,
+       emQuadra: false,
+       perdida: false
+     };
+   }); 
 
       const agora = new Date();
       const data = agora.toLocaleDateString('pt-BR');
