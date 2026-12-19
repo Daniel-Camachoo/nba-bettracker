@@ -146,8 +146,8 @@
         <!-- Filtros de Status (agora EMBAIXO, com Ao Vivo) -->
         <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-800">
           <div class="flex gap-1.5 overflow-x-auto no-scrollbar">
-            <button onclick="filtrarHistorico('AO_VIVO', this)" class="filtro-hist-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-700 text-white whitespace-nowrap">🔴 Ao Vivo</button>
             <button onclick="filtrarHistorico('TODOS', this)" class="filtro-hist-btn px-3 py-1.5 rounded-lg text-xs font-medium text-slate-400 hover:bg-slate-800 whitespace-nowrap">Todos</button>
+            <button onclick="filtrarHistorico('AO_VIVO', this)" class="filtro-hist-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-700 text-white whitespace-nowrap">🔴 Ao Vivo</button>
             <button onclick="filtrarHistorico('PENDENTE', this)" class="filtro-hist-btn px-3 py-1.5 rounded-lg text-xs font-medium text-slate-400 hover:bg-slate-800 whitespace-nowrap">Pendentes</button>
             <button onclick="filtrarHistorico('GREEN', this)" class="filtro-hist-btn px-3 py-1.5 rounded-lg text-xs font-medium text-slate-400 hover:bg-slate-800 whitespace-nowrap">Green</button>
             <button onclick="filtrarHistorico('RED', this)" class="filtro-hist-btn px-3 py-1.5 rounded-lg text-xs font-medium text-slate-400 hover:bg-slate-800 whitespace-nowrap">Red</button>
@@ -265,11 +265,15 @@
             <h2 class="text-sm sm:text-base font-bold text-white">📊 Histórico & Desempenho</h2>
             <p class="text-xs text-slate-400">Se deixar a Banca Inicial vazia ou 0, o sistema usa o Total Apostado como base.</p>
           </div>
-          <div class="flex items-center gap-2">
+          <div class="flex flex-wrap items-center gap-2">
             <label for="input-banca-inicial" class="text-xs text-slate-400 whitespace-nowrap">Banca Inicial (R$):</label>
             <input type="number" step="0.01" min="0" id="input-banca-inicial" placeholder="Auto (Total)"
               onchange="salvarBancaInicial(this.value)"
               class="w-32 bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs font-bold text-white focus:outline-none focus:border-emerald-500" />
+            <button type="button" onclick="resetarBanca()"
+              class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-rose-500/20 text-slate-300 hover:text-rose-300 border border-slate-700 text-xs font-semibold transition">
+              Resetar Banca
+            </button>
           </div>
         </div>
 
@@ -319,8 +323,11 @@
           <span class="px-2.5 py-1 rounded-lg bg-slate-700/50 text-slate-300 font-semibold" id="resumo-push">0 Push</span>
         </div>
 
-        <div class="h-60 sm:h-64 w-full">
-          <canvas id="grafico-banca"></canvas>
+        <div class="h-60 sm:h-64 w-full"><canvas id="grafico-banca"></canvas>
+        </div>
+        <div class="pt-4 border-t border-slate-800 space-y-2.5">
+          <h3 class="text-xs sm:text-sm font-bold text-white">🧾 Extrato de Apostas</h3>
+          <div id="extrato-historico" class="space-y-2.5"></div>
         </div>
       </div>
     </section>
@@ -461,7 +468,7 @@
     const DADOS_INICIAIS = [];
 
     let bilhetes = [];
-    let filtroHistoricoAtual = 'AO_VIVO';
+    let filtroHistoricoAtual = 'TODOS';
     let bancaInicialConfig = localStorage.getItem(BANCA_KEY);
     let filtroPeriodoAtual = 'TUDO';
     let dataInicioFiltro = '';
@@ -1496,6 +1503,17 @@
       renderizarGraficoBanca();
     }
 
+    function resetarBanca() {
+      if (!confirm('Resetar a Banca Inicial para o modo automático (Total Apostado)?')) return;
+      bancaInicialConfig = null;
+      localStorage.removeItem(BANCA_KEY);
+      const inp = document.getElementById('input-banca-inicial');
+      if (inp) inp.value = '';
+      atualizarKPIs();
+      renderizarGraficoBanca();
+      mostrarToast('↺ Banca inicial resetada para o modo automático.');
+    }
+    
     function calcularMetricas(lista) {
       let lucro = 0, totalApostado = 0, greens = 0, reds = 0, push = 0;
       lista.forEach(b => {
@@ -1683,8 +1701,54 @@
           }
         }
       });
+      renderizarExtratoHistorico(filtrados);
     }
+    function renderizarExtratoHistorico(lista) {
+   const container = document.getElementById('extrato-historico');
+   if (!container) return;
 
+   if (!lista || lista.length === 0) {
+     container.innerHTML = `<p class="text-xs text-slate-400 py-3 text-center">Nenhuma aposta no período selecionado.</p>`;
+     return;
+   }
+
+   container.innerHTML = lista.map(b => {
+     let badge = '';
+     let valorImpacto = '';
+
+     if (b.status === 'GREEN') {
+       badge = `<span class="px-2 py-0.5 rounded text-[11px] font-bold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">GREEN</span>`;
+       valorImpacto = `<span class="text-xs sm:text-sm font-bold text-emerald-400">+${formatarMoeda((b.valor * b.odd) - b.valor)}</span>`;
+     } else if (b.status === 'RED') {
+       badge = `<span class="px-2 py-0.5 rounded text-[11px] font-bold bg-rose-500/15 text-rose-400 border border-rose-500/30">RED</span>`;
+       valorImpacto = `<span class="text-xs sm:text-sm font-bold text-rose-400">-${formatarMoeda(b.valor)}</span>`;
+     } else if (b.status === 'PUSH') {
+       badge = `<span class="px-2 py-0.5 rounded text-[11px] font-bold bg-slate-700/60 text-slate-200 border border-slate-600">PUSH</span>`;
+       valorImpacto = `<span class="text-xs sm:text-sm font-bold text-slate-300">R$ 0,00</span>`;
+     } else {
+       badge = `<span class="px-2 py-0.5 rounded text-[11px] font-bold bg-amber-500/15 text-amber-400 border border-amber-500/30">PENDENTE</span>`;
+       valorImpacto = `<span class="text-xs text-slate-400">Aposta: ${formatarMoeda(b.valor)}</span>`;
+     }
+
+     const resumo = b.selecoes
+       .map(s => `${s.jogador} (${s.meta} ${s.mercado})`)
+       .join(' • ');
+
+     return `
+       <div class="p-3 rounded-xl bg-slate-950/70 border border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+         <div class="min-w-0">
+           <div class="flex items-center gap-2 flex-wrap">
+             ${badge}
+             <span class="text-[11px] text-slate-400">${b.data} • ${b.casa} • Odd ${b.odd.toFixed(2)} • Aposta ${formatarMoeda(b.valor)}</span>
+           </div>
+           <p class="text-xs sm:text-sm font-bold text-white mt-1">${tituloAutomaticoBilhete(b)}</p>
+           <p class="text-[11px] text-slate-400 truncate">${resumo}</p>
+         </div>
+         <div class="shrink-0 text-right">${valorImpacto}</div>
+       </div>
+     `;
+   }).join('');
+ }
     function renderizarJogosDoDia() {
       const container = document.getElementById('lista-jogos-dia');
       const statusEl = document.getElementById('status-jogos-dia');
