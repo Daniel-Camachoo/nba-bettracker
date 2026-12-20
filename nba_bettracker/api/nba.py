@@ -1,38 +1,50 @@
+from datetime import datetime, timezone, timedelta
 from http.server import BaseHTTPRequestHandler
 import json
-from datetime import datetime, timezone, timedelta
 import requests
 
 HEADERS = {
     "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
-    "Accept": "application/json"
+    "Accept": "application/json",
 }
 
 URL_SCOREBOARD = "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard"
 URL_SUMMARY = "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/summary?event={event_id}"
-FUSO_BR = timezone(timedelta(hours=-3))
 
 
-def mapear_quarto(period, state):
+def mapear_status_e_quarto(period, state, status_type):
+    desc = (status_type.get("description") or "").lower()
+    short_detail = (status_type.get("shortDetail") or "").lower()
+    detail = (status_type.get("detail") or "").lower()
+    texto = f"{desc} {short_detail} {detail}"
+
     if state == "post":
-        return "FIM"
-    if state == "pre" or period <= 1:
-        return "1º Q"
-    if period == 2:
-        return "2º Q"
-    if period == 3:
-        return "3º Q"
-    return "4º Q"
+        return "FIM", "ENCERRADO", status_type.get("shortDetail") or "Encerrado"
 
+    if state == "pre":
+        return "PRE", "PRE", status_type.get("shortDetail") or ""
 
-def formatar_horario_br(iso_str):
-    if not iso_str:
-        return ""
-    try:
-        dt_utc = datetime.fromisoformat(iso_str.replace("Z", "+00:00"))
-        return dt_utc.astimezone(FUSO_BR).strftime("%H:%M")
-    except Exception:
-        return ""
+    if "halftime" in texto or "half" in texto or status_type.get("name") == "STATUS_HALFTIME":
+        return "2º Q", "INTERVALO", "Intervalo"
+
+    status_jogo = "AO_VIVO"
+    if "timeout" in texto or "time-out" in texto:
+        status_jogo = "TIMEOUT"
+
+    if period <= 1:
+        quarto = "1º Q"
+    elif period == 2:
+        quarto = "2º Q"
+    elif period == 3:
+        quarto = "3º Q"
+    elif period == 4:
+        quarto = "4º Q"
+    else:
+        quarto = f"OT{period - 4}"
+        if status_jogo == "AO_VIVO":
+            status_jogo = "PRORROGACAO"
+
+    return quarto, status_jogo, status_type.get("shortDetail") or ""
 
 
 def coletar_dados_nba():
@@ -40,17 +52,19 @@ def coletar_dados_nba():
     resp.raise_for_status()
     events = resp.json().get("events", [])
 
+    fuso_br = timezone(timedelta(hours=-3))
     jogos_saida = []
     jogadores_saida = {}
 
     for ev in events:
         event_id = ev.get("id")
         status_obj = ev.get("status", {})
-        state = status_obj.get("type", {}).get("state", "pre")  # pre, in, post
+        status_type = status_obj.get("type", {})
+        state = status_type.get("state", "pre")  # pre, in, post
         period = int(status_obj.get("period") or 0)
-        relogio = status_obj.get("displayClock") or ""  # ex: "07:42" (regressivo NBA)
-        quarto = mapear_quarto(period, state)
-        horario_br = formatar_horario_br(ev.get("date"))
+        clock = (status_obj.get("displayClock") or "").strip()
+
+        quarto, status_jogo, status_detalhe = mapear_status_e_quarto(period, state, status_type)
 
         competitions = ev.get("competitions", [])
         if not competitions:
@@ -65,7 +79,17 @@ def coletar_dados_nba():
         placar_casa = int(home.get("score") or 0)
         placar_fora = int(away.get("score") or 0)
 
+        horario_br = ""
+        data_iso = ev.get("date")
+        if data_iso and state == "pre":
+            try:
+                dt_utc = datetime.fromisoformat(data_iso.replace("Z", "+00:00"))
+                horario_br = dt_utc.astimezone(fuso_br).strftime("%H:%M")
+            except Exception:
+                horario_br = ""
+
         status_num = 3 if state == "post" else (2 if state == "in" else 1)
+        relogio_limpo = "" if state != "in" or status_jogo == "INTERVALO" else clock
 
         jogos_saida.append({
             "gameId": event_id,
@@ -74,12 +98,13 @@ def coletar_dados_nba():
             "timeFora": time_fora,
             "placarFora": placar_fora,
             "quarto": quarto,
-            "relogio": relogio if state == "in" else "",
+            "relogio": relogio_limpo,
+            "statusJogo": status_jogo,
+            "statusDetalhe": status_detalhe,
             "horario": horario_br,
-            "status": status_num
+            "status": status_num,
         })
 
-        # Busca boxscore apenas para jogos ao vivo ("in") ou encerrados ("post")
         if state in ("in", "post") and event_id:
             try:
                 bs_resp = requests.get(URL_SUMMARY.format(event_id=event_id), headers=HEADERS, timeout=10)
@@ -94,7 +119,7 @@ def coletar_dados_nba():
                         continue
 
                     stats_obj = statistics_list[0]
-                    labels = stats_obj.get("labels", [])  # ex: ['MIN', 'PTS', 'FG', '3PT', 'FT', 'REB', 'AST', ...]
+                    labels = stats_obj.get("labels", [])
                     idx_min = labels.index("MIN") if "MIN" in labels else -1
                     idx_pts = labels.index("PTS") if "PTS" in labels else -1
                     idx_reb = labels.index("REB") if "REB" in labels else -1
@@ -117,12 +142,17 @@ def coletar_dados_nba():
                             except ValueError:
                                 return 0
 
-                        minutos = str(vals[idx_min]).strip() if (0 <= idx_min < len(vals)) else ""
+                        minutos = str(vals[idx_min]).strip() if 0 <= idx_min < len(vals) else ""
                         pts = pegar_int(idx_pts)
                         reb = pegar_int(idx_reb)
                         ast = pegar_int(idx_ast)
                         tres = pegar_int(idx_3pt)
-                        em_quadra = (state == "in") and bool(ath.get("starter"))
+                        em_quadra = (
+                            (state == "in")
+                            and status_jogo != "INTERVALO"
+                            and bool(ath.get("active"))
+                            and minutos not in ("", "0", "0:00", "DNP")
+                        )
 
                         jogadores_saida[nome] = {
                             "jogador": nome,
@@ -132,7 +162,9 @@ def coletar_dados_nba():
                             "timeFora": time_fora,
                             "placarFora": placar_fora,
                             "quarto": quarto,
-                            "relogio": relogio if state == "in" else "",
+                            "relogio": relogio_limpo,
+                            "statusJogo": status_jogo,
+                            "statusDetalhe": status_detalhe,
                             "minutos": minutos,
                             "emQuadra": em_quadra,
                             "encerrado": state == "post",
@@ -144,19 +176,22 @@ def coletar_dados_nba():
                                 "PR (Pts+Reb)": pts + reb,
                                 "PA (Pts+Ast)": pts + ast,
                                 "RA (Reb+Ast)": reb + ast,
-                                "PRA (Pts+Reb+Ast)": pts + reb + ast
-                            }
+                                "PRA (Pts+Reb+Ast)": pts + reb + ast,
+                                "pontos": pts,
+                                "rebotes": reb,
+                                "assistencias": ast,
+                            },
                         }
             except Exception:
                 continue
 
-    agora_br = datetime.now(FUSO_BR).strftime("%d/%m/%Y %H:%M:%S")
+    agora_br = datetime.now(fuso_br).strftime("%d/%m/%Y %H:%M:%S")
 
     return {
         "atualizadoEm": agora_br,
         "totalJogos": len(jogos_saida),
         "jogos": jogos_saida,
-        "jogadores": jogadores_saida
+        "jogadores": jogadores_saida,
     }
 
 
@@ -168,7 +203,7 @@ class handler(BaseHTTPRequestHandler):
 
             self.send_response(200)
             self.send_header("Content-Type", "application/json; charset=utf-8")
-            self.send_header("Cache-Control", "s-maxage=45, stale-while-revalidate=15")
+            self.send_header("Cache-Control", "no-store")
             self.end_headers()
             self.wfile.write(body)
         except Exception as e:
