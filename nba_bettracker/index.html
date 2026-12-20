@@ -44,12 +44,11 @@
 <body class="bg-slate-950 text-slate-100 min-h-screen font-sans antialiased selection:bg-emerald-500 selection:text-slate-950">
 
   <!-- =====================================================================
-       1. CABEÇALHO & RESUMO DA BANCA
+  1. CABEÇALHO & RESUMO DA BANCA
   ====================================================================== -->
   <header class="border-b border-slate-800 bg-slate-900/90 backdrop-blur sticky top-0 z-30">
     <div class="max-w-6xl mx-auto px-4 py-3 sm:py-4">
       <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3 sm:gap-4">
-        
         <div class="flex items-center justify-between">
           <div class="flex items-center gap-3">
             <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600 flex items-center justify-center font-black text-slate-950 text-base sm:text-lg shadow-lg shadow-emerald-500/20">
@@ -106,19 +105,18 @@
   </header>
 
   <!-- =====================================================================
-       2. CONTEÚDO PRINCIPAL
+  2. CONTEÚDO PRINCIPAL
   ====================================================================== -->
   <main class="max-w-6xl mx-auto px-3 sm:px-4 py-4 sm:py-6">
 
-    <!-- ABA 1: ABA APOSTAS -->
-     <!-- ABA 1: APOSTAS & PAINEL AO VIVO -->
+    <!-- ABA 1: APOSTAS & PAINEL AO VIVO -->
     <section id="aba-apostas" class="space-y-4 sm:space-y-5">
       <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-5 space-y-4">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
             <h2 class="text-sm sm:text-base font-bold text-white">🧾 Apostas & Acompanhamento Ao Vivo</h2>
             <p id="status-sincronizacao-nba" class="text-[11px] sm:text-xs text-slate-400">
-              Ajuste stats na mão ou clique em Buscar Dados Reais (<code class="text-slate-200">/api/nba</code>).
+              Ajuste stats na mão ou clique em Atualizar agora (<code class="text-slate-200">/api/nba</code>).
             </p>
           </div>
           <button onclick="buscarDadosReaisJSON()"
@@ -127,7 +125,7 @@
           </button>
         </div>
 
-        <!-- Filtros de Período (agora EM CIMA) -->
+        <!-- Filtros de Período -->
         <div class="flex flex-wrap items-center gap-2 pt-2 border-t border-slate-800">
           <div class="flex gap-1.5 overflow-x-auto no-scrollbar">
             <button onclick="mudarPeriodo('TUDO')" class="periodo-btn px-2.5 py-1 rounded-lg text-xs font-semibold bg-emerald-500 text-slate-950" data-periodo="TUDO">Tudo</button>
@@ -143,7 +141,7 @@
           </div>
         </div>
 
-        <!-- Filtros de Status (agora EMBAIXO, com Ao Vivo) -->
+        <!-- Filtros de Status -->
         <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-800">
           <div class="flex gap-1.5 overflow-x-auto no-scrollbar">
             <button onclick="filtrarHistorico('TODOS', this)" class="filtro-hist-btn px-3 py-1.5 rounded-lg text-xs font-medium text-slate-400 hover:bg-slate-800 whitespace-nowrap">Todos</button>
@@ -163,15 +161,13 @@
         <div id="lista-historico" class="hidden space-y-3"></div>
       </div>
     </section>
-    
-    <!-- ABA 2: NOVO BILHETE / LEITURA DE PRINT (OCR REAL) -->
+
+    <!-- ABA 2: NOVO BILHETE / LEITURA DE PRINT -->
     <section id="aba-novo" class="hidden space-y-6">
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-6">
-        
-        <!-- Leitor de Print com Tesseract.js -->
         <div class="lg:col-span-5 bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-5 space-y-4">
           <div class="flex items-center justify-between">
-            <h2 class="text-sm sm:text-base font-bold text-white">📸 Leitor de Print </h2>
+            <h2 class="text-sm sm:text-base font-bold text-white">📸 Leitor de Print</h2>
             <span class="text-[11px] px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">Tesseract.js</span>
           </div>
           <p class="text-xs text-slate-400 leading-relaxed">
@@ -204,7 +200,6 @@
           </div>
         </div>
 
-        <!-- Formulário Direto com Autocomplete de Jogador -->
         <div class="lg:col-span-7 bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-5">
           <div class="flex items-center justify-between mb-4 gap-2">
             <h2 class="text-sm sm:text-base font-bold text-white">📝 Dados do Bilhete</h2>
@@ -234,7 +229,7 @@
               <div class="flex items-center justify-between gap-2">
                 <div>
                   <label class="text-xs font-semibold text-slate-300 block">Seleções do Bilhete</label>
-                  <span class="text-[11px] text-slate-500">Digite o nome do jogador para sugestões e informe o jogo.</span>
+                  <span class="text-[11px] text-slate-500">Para mercados de time, preencha a sigla do time (ex: BOS) ou o jogo.</span>
                 </div>
                 <button type="button" onclick="adicionarLinhaSelecao()"
                   class="text-xs text-emerald-400 hover:text-emerald-300 font-semibold whitespace-nowrap">
@@ -253,11 +248,10 @@
             </div>
           </form>
         </div>
-
       </div>
     </section>
 
-    <!-- ABA 4: HISTÓRICO (BANCA EDITÁVEL, KPIs E GRÁFICO) -->
+    <!-- ABA 4: HISTÓRICO -->
     <section id="aba-historico" class="hidden space-y-5">
       <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-5 space-y-4">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
@@ -277,7 +271,6 @@
           </div>
         </div>
 
-        <!-- Filtro de Período (Histórico) -->
         <div class="flex flex-wrap items-center gap-2 pt-2 border-t border-slate-800">
           <div class="flex gap-1.5 overflow-x-auto no-scrollbar">
             <button onclick="mudarPeriodo('TUDO')" class="periodo-btn px-2.5 py-1 rounded-lg text-xs font-semibold bg-emerald-500 text-slate-950" data-periodo="TUDO">Tudo</button>
@@ -293,7 +286,6 @@
           </div>
         </div>
 
-        <!-- Cards de Resumo -->
         <div class="grid grid-cols-2 sm:grid-cols-5 gap-2.5">
           <div class="bg-slate-950 border border-slate-800 rounded-xl p-3">
             <span class="block text-[11px] text-slate-400">Banca Inicial</span>
@@ -323,8 +315,7 @@
           <span class="px-2.5 py-1 rounded-lg bg-slate-700/50 text-slate-300 font-semibold" id="resumo-push">0 Push</span>
         </div>
 
-        <div class="h-60 sm:h-64 w-full"><canvas id="grafico-banca"></canvas>
-        </div>
+        <div class="h-60 sm:h-64 w-full"><canvas id="grafico-banca"></canvas></div>
         <div class="pt-4 border-t border-slate-800 space-y-2.5">
           <h3 class="text-xs sm:text-sm font-bold text-white">🧾 Extrato de Apostas</h3>
           <div id="extrato-historico" class="space-y-2.5"></div>
@@ -332,7 +323,7 @@
       </div>
     </section>
 
-    <!-- ABA 5: JOGOS DO DIA (ESPN) -->
+    <!-- ABA 5: JOGOS DO DIA -->
     <section id="aba-jogos" class="hidden space-y-4">
       <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-5 flex items-center justify-between gap-3">
         <div>
@@ -340,12 +331,11 @@
           <p id="status-jogos-dia" class="text-xs text-slate-400">Clique em atualizar para carregar os placares da ESPN.</p>
         </div>
         <button onclick="buscarDadosReaisJSON()" class="px-3.5 py-2 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold text-xs transition">
-          Atualizar
+          Atualizar agora
         </button>
       </div>
       <div id="lista-jogos-dia" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
     </section>
-
   </main>
 
   <!-- Modal de Edição de Bilhete -->
@@ -391,16 +381,31 @@
     </div>
   </div>
 
-  <!-- Toast de Notificação -->
+  <!-- Toast -->
   <div id="toast" class="fixed bottom-4 left-4 right-4 sm:left-auto sm:right-5 sm:bottom-5 z-50 hidden bg-slate-800 border border-emerald-500/50 text-white px-4 py-3 rounded-xl shadow-2xl text-xs sm:text-sm font-medium text-center sm:text-left"></div>
 
   <!-- =====================================================================
-       3. LÓGICA JAVASCRIPT
+  3. LÓGICA JAVASCRIPT
   ====================================================================== -->
   <script>
     const STORAGE_KEY = 'nba_bettracker_v5';
     const BANCA_KEY = 'nba_bettracker_banca_inicial';
-    const QUARTOS = ['1º Q', '2º Q', '3º Q', '4º Q', 'FIM'];
+    const QUARTOS = ['1º Q', '2º Q', '3º Q', '4º Q', 'OT', 'FIM'];
+
+    const MERCADOS_OPCOES = [
+      { val: 'Pontos', label: 'Pontos' },
+      { val: 'Rebotes', label: 'Rebotes' },
+      { val: 'Assistências', label: 'Assistências' },
+      { val: 'Cestas de 3', label: 'Cestas de 3' },
+      { val: 'PR (Pts+Reb)', label: 'Pts + Reb (PR)' },
+      { val: 'PA (Pts+Ast)', label: 'Pts + Ast (PA)' },
+      { val: 'RA (Reb+Ast)', label: 'Reb + Ast (RA)' },
+      { val: 'PRA (Pts+Reb+Ast)', label: 'PRA (Pts+Reb+Ast)' },
+      { val: 'Duplo-Duplo', label: 'Duplo-Duplo' },
+      { val: 'Vitória do Time', label: 'Vitória do Time' },
+      { val: 'Total Pontos Time', label: 'Total de Pontos do Time' },
+      { val: 'Total Pontos Jogo', label: 'Total de Pontos no Jogo' }
+    ];
 
     const TIMES_NBA_MAP = [
       { tricode: 'ATL', termos: ['atlanta', 'hawks', 'atl'] },
@@ -476,6 +481,10 @@
     let jogosDoDiaCache = [];
     let chartBancaInstance = null;
 
+    function ehMercadoDeTime(mercado) {
+      return ['Vitória do Time', 'Total Pontos Time', 'Total Pontos Jogo'].includes(mercado);
+    }
+
     function carregarDados() {
       const salvo = localStorage.getItem(STORAGE_KEY);
       if (salvo) {
@@ -520,6 +529,20 @@
         .trim();
     }
 
+    function detectarTricodeTime(texto) {
+      const limpo = (texto || '').trim().toUpperCase();
+      const direto = TIMES_NBA_MAP.find(t => t.tricode === limpo);
+      if (direto) return direto.tricode;
+
+      const norm = normalizarTexto(texto);
+      for (const time of TIMES_NBA_MAP) {
+        if (time.termos.some(termo => termo.length > 3 && norm.includes(termo))) {
+          return time.tricode;
+        }
+      }
+      return '';
+    }
+
     function atualizarTextoCatalogo() {
       const el = document.getElementById('contador-catalogo-jogadores');
       if (el) el.textContent = `${catalogoJogadores.length} jogadores disponíveis p/ sugestão`;
@@ -561,6 +584,65 @@
       } catch (_) {}
     }
 
+    function normalizarQuartoNBA(quartoRaw, relogioRaw = '', detalheRaw = '') {
+      const q = String(quartoRaw || '').trim().toUpperCase();
+      const det = String(detalheRaw || '').toLowerCase();
+      const relogio = String(relogioRaw || '').trim();
+
+      let quarto = '1º Q';
+      let statusJogo = 'AO_VIVO';
+
+      if (['FIM', 'FINAL', 'FT', 'ENDED'].includes(q) || det.includes('final')) {
+        return { quarto: 'FIM', relogio: '', statusJogo: 'ENCERRADO' };
+      }
+
+      if (['INT', 'HT', 'HALFTIME', 'INTERVALO'].includes(q) || det.includes('halftime') || det.includes('intervalo')) {
+        quarto = '2º Q';
+        statusJogo = 'INTERVALO';
+      } else if (['1', '1Q', 'Q1', '1ST', '1º Q'].includes(q)) {
+        quarto = '1º Q';
+      } else if (['2', '2Q', 'Q2', '2ND', '2º Q'].includes(q)) {
+        quarto = '2º Q';
+      } else if (['3', '3Q', 'Q3', '3RD', '3º Q'].includes(q)) {
+        quarto = '3º Q';
+      } else if (['4', '4Q', 'Q4', '4TH', '4º Q'].includes(q)) {
+        quarto = '4º Q';
+      } else if (q.startsWith('OT') || q.includes('PRORR') || det.includes('overtime')) {
+        quarto = 'OT';
+        statusJogo = 'PRORROGACAO';
+      } else if (QUARTOS.includes(quartoRaw)) {
+        quarto = quartoRaw;
+      }
+
+      if (statusJogo !== 'INTERVALO' && (det.includes('timeout') || det.includes('pedido de tempo') || q === 'TO')) {
+        statusJogo = 'TIMEOUT';
+      }
+
+      return { quarto, relogio, statusJogo };
+    }
+
+    function calcularMercadoDeTime(sel) {
+      const casa = Number(sel.placarCasa) || 0;
+      const fora = Number(sel.placarFora) || 0;
+      const timeAlvo = sel.timeAlvo || detectarTricodeTime(sel.jogador) || sel.timeCasa;
+
+      if (sel.mercado === 'Total Pontos Jogo') {
+        return { atual: casa + fora, meta: sel.meta || 1, detalhe: null };
+      }
+
+      if (sel.mercado === 'Total Pontos Time') {
+        const pontosTime = timeAlvo === sel.timeFora ? fora : casa;
+        return { atual: pontosTime, meta: sel.meta || 1, detalhe: null };
+      }
+
+      if (sel.mercado === 'Vitória do Time') {
+        const venceu = timeAlvo === sel.timeFora ? fora > casa : casa > fora;
+        return { atual: venceu ? 1 : 0, meta: 1, detalhe: null };
+      }
+
+      return null;
+    }
+
     async function buscarDadosReaisJSON(silencioso = false) {
       try {
         const payload = await obterPayloadNBA();
@@ -572,6 +654,7 @@
         renderizarJogosDoDia();
 
         const mapaJogos = {};
+        const mapaPorTime = {};
         jogosJSON.forEach(j => {
           mapaJogos[`${j.timeCasa}x${j.timeFora}`] = j;
           mapaJogos[`${j.timeFora}x${j.timeCasa}`] = {
@@ -581,6 +664,8 @@
             timeFora: j.timeCasa,
             placarFora: j.placarCasa
           };
+          mapaPorTime[j.timeCasa] = j;
+          mapaPorTime[j.timeFora] = j;
         });
 
         const mapaJogadores = {};
@@ -594,58 +679,95 @@
           if (b.status !== 'PENDENTE') return;
           b.selecoes.forEach(sel => {
             const infoJogador = mapaJogadores[normalizarTexto(sel.jogador)];
+            const timeAlvo = sel.timeAlvo || (infoJogador && infoJogador.time) || detectarTricodeTime(sel.jogador);
             const chaveSel = `${sel.timeCasa}x${sel.timeFora}`;
-            const infoJogo = infoJogador || mapaJogos[chaveSel];
+            const infoJogo = infoJogador || mapaJogos[chaveSel] || (timeAlvo ? mapaPorTime[timeAlvo] : null);
 
-           if (infoJogo) {
-           sel.timeCasa = infoJogo.timeCasa;
-           sel.placarCasa = infoJogo.placarCasa;
-           sel.timeFora = infoJogo.timeFora;
-           sel.placarFora = infoJogo.placarFora;
-           sel.horarioJogo = infoJogo.horario || sel.horarioJogo || '';
+            if (infoJogo) {
+              sel.timeCasa = infoJogo.timeCasa;
+              sel.placarCasa = Number(infoJogo.placarCasa) || 0;
+              sel.timeFora = infoJogo.timeFora;
+              sel.placarFora = Number(infoJogo.placarFora) || 0;
+              sel.horarioJogo = infoJogo.horario || sel.horarioJogo || '';
+              sel.statusDetalhe = infoJogo.statusDetalhe || infoJogo.situacao || '';
 
-           if (infoJogo.status === 2) {
-             sel.jogoIniciado = true;
-             if (QUARTOS.includes(infoJogo.quarto)) sel.quarto = infoJogo.quarto;
-             sel.relogio = infoJogo.relogio || '';
-           } else if (infoJogo.status === 3) {
-             sel.jogoIniciado = true;
-             sel.quarto = 'FIM';
-             sel.relogio = '';
-             sel.emQuadra = false;
-           } else {
-             sel.jogoIniciado = false;
-             sel.quarto = 'PRE';
-             sel.relogio = '';
-             sel.emQuadra = false;
-           }
-         }
+              if (infoJogo.status === 3 || infoJogo.encerrado) {
+                sel.jogoIniciado = true;
+                sel.quarto = 'FIM';
+                sel.relogio = '';
+                sel.emQuadra = false;
+                sel.statusJogo = 'ENCERRADO';
+              } else if (infoJogo.status === 2 || infoJogo.quarto) {
+                const qNorm = normalizarQuartoNBA(infoJogo.quarto, infoJogo.relogio, infoJogo.statusDetalhe);
+                sel.jogoIniciado = true;
+                sel.quarto = qNorm.quarto;
+                sel.relogio = qNorm.relogio;
+                sel.statusJogo = qNorm.statusJogo;
+              } else {
+                sel.jogoIniciado = false;
+                sel.quarto = 'PRE';
+                sel.relogio = '';
+                sel.emQuadra = false;
+                sel.statusJogo = 'PRE';
+              }
+            }
+
+            if (ehMercadoDeTime(sel.mercado)) {
+              const calcTime = calcularMercadoDeTime(sel);
+              if (calcTime) {
+                sel.atual = calcTime.atual;
+                sel.meta = calcTime.meta;
+                sel.detalheCombo = null;
+                sel.detalheDD = null;
+                if (sel.quarto === 'FIM' && sel.atual < sel.meta) sel.perdida = true;
+                else if (sel.atual >= sel.meta) sel.perdida = false;
+                atualizadosCount++;
+              }
+              return;
+            }
 
             if (infoJogador && infoJogador.stats) {
               let atualizou = false;
+              const pts = Number(infoJogador.stats?.pontos ?? infoJogador.stats?.Pontos ?? 0);
+              const reb = Number(infoJogador.stats?.rebotes ?? infoJogador.stats?.Rebotes ?? 0);
+              const ast = Number(infoJogador.stats?.assistencias ?? infoJogador.stats?.Assistências ?? 0);
+
+              sel.detalheCombo = null;
 
               if (sel.mercado === 'Duplo-Duplo') {
-                const pts = Number(infoJogador.stats?.pontos ?? infoJogador.stats?.Pontos ?? 0);
-                const reb = Number(infoJogador.stats?.rebotes ?? infoJogador.stats?.Rebotes ?? 0);
-                const ast = Number(infoJogador.stats?.assistencias ?? infoJogador.stats?.Assistências ?? 0);
-
                 sel.atual = [pts, reb, ast].filter(v => v >= 10).length;
                 sel.meta = 2;
                 sel.detalheDD = { pts, reb, ast };
                 atualizou = true;
+              } else if (sel.mercado === 'PRA (Pts+Reb+Ast)') {
+                sel.atual = pts + reb + ast;
+                sel.detalheCombo = { pts, reb, ast };
+                atualizou = true;
+              } else if (sel.mercado === 'PR (Pts+Reb)') {
+                sel.atual = pts + reb;
+                sel.detalheCombo = { pts, reb };
+                atualizou = true;
+              } else if (sel.mercado === 'PA (Pts+Ast)') {
+                sel.atual = pts + ast;
+                sel.detalheCombo = { pts, ast };
+                atualizou = true;
+              } else if (sel.mercado === 'RA (Reb+Ast)') {
+                sel.atual = reb + ast;
+                sel.detalheCombo = { reb, ast };
+                atualizou = true;
               } else if (infoJogador.stats[sel.mercado] !== undefined) {
-                sel.atual = infoJogador.stats[sel.mercado];
+                sel.atual = Number(infoJogador.stats[sel.mercado]) || 0;
                 atualizou = true;
               }
 
               if (atualizou) {
                 sel.emQuadra = Boolean(infoJogador.emQuadra);
                 sel.minutos = infoJogador.minutos || '';
-                
 
                 if (infoJogador.encerrado || sel.quarto === 'FIM') {
                   sel.quarto = 'FIM';
                   sel.emQuadra = false;
+                  sel.statusJogo = 'ENCERRADO';
                   if (sel.atual < sel.meta) sel.perdida = true;
                 } else if (sel.atual >= sel.meta) {
                   sel.perdida = false;
@@ -674,6 +796,33 @@
       }
     }
 
+    function renderizarStatusQuadra(sel) {
+      const naoIniciou = !sel.jogoIniciado && sel.quarto === 'PRE' && sel.placarCasa === 0 && sel.placarFora === 0 && sel.atual === 0;
+      if (naoIniciou) {
+        return `<span class="text-[11px] text-sky-400 font-medium">🕒 ${sel.horarioJogo ? `Inicia ${sel.horarioJogo}` : 'Aguardando início'}</span>`;
+      }
+
+      const relogioQuarto = (sel.quarto !== 'FIM' && sel.relogio) ? ` ${sel.relogio}` : '';
+      const minAtleta = (!ehMercadoDeTime(sel.mercado) && sel.minutos) ? ` • ${sel.minutos} min` : '';
+
+      if (sel.quarto === 'FIM' || sel.statusJogo === 'ENCERRADO') {
+        return `<span class="text-[11px] text-slate-400">Encerrado${minAtleta}</span>`;
+      }
+      if (sel.statusJogo === 'INTERVALO') {
+        return `<span class="text-[11px] text-amber-300 font-semibold">⏸ Intervalo${minAtleta}</span>`;
+      }
+      if (sel.statusJogo === 'TIMEOUT') {
+        return `<span class="text-[11px] text-amber-300 font-semibold">⏱ Pedido de tempo${relogioQuarto}${minAtleta}</span>`;
+      }
+      if (sel.statusJogo === 'PRORROGACAO') {
+        return `<span class="inline-flex items-center gap-1.5 text-[11px] text-purple-300 font-semibold"><span class="w-2 h-2 rounded-full bg-purple-400 pulse-dot"></span>Prorrogação${relogioQuarto}${minAtleta}</span>`;
+      }
+      if (sel.emQuadra) {
+        return `<span class="inline-flex items-center gap-1.5 text-[11px] text-emerald-400 font-medium"><span class="w-2 h-2 rounded-full bg-emerald-400 pulse-dot"></span>Em quadra${relogioQuarto}${minAtleta}</span>`;
+      }
+      return `<span class="text-[11px] text-slate-400">Rolando${relogioQuarto}${minAtleta}</span>`;
+    }
+
     function renderizarPainelAoVivo() {
       const container = document.getElementById('lista-grupos-aovivo');
       const apenasPendentes = document.getElementById('filtro-apenas-pendentes').checked;
@@ -689,6 +838,7 @@
           s.atual > 0
         );
       });
+
       if (ativos.length === 0) {
         container.innerHTML = `
           <div class="col-span-full bg-slate-900 border border-slate-800 rounded-2xl p-8 text-center">
@@ -708,7 +858,7 @@
 
         const linhasHTML = selecoesVisiveis.map(({ sel, idx }) => {
           const bateu = sel.atual >= sel.meta;
-          const progresso = Math.min(100, Math.round((sel.atual / sel.meta) * 100));
+          const progresso = Math.min(100, Math.round((sel.atual / Math.max(1, sel.meta)) * 100));
           const diferencaPlacar = Math.abs(sel.placarCasa - sel.placarFora);
           const alertaBlowout = (sel.quarto !== 'FIM' && diferencaPlacar >= 20)
             ? `<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/30">⚠️ +${diferencaPlacar} pts</span>`
@@ -730,19 +880,31 @@
             badgeStatus = `<span class="text-xs font-medium text-amber-400">⏳ Faltam ${sel.meta - sel.atual}</span>`;
           }
 
-          const textoRelogio = (sel.quarto !== 'FIM' && sel.relogio) ? ` • ${sel.relogio}` : '';
-          const textoMinutos = sel.minutos ? ` (${sel.minutos} min)` : '';
-          const naoIniciou = !sel.jogoIniciado && sel.quarto === 'PRE' && sel.placarCasa === 0 && sel.placarFora === 0 && sel.atual === 0;
-          const statusQuadra = naoIniciou
-            ? `<span class="text-[11px] text-sky-400 font-medium">🕒 ${sel.horarioJogo ? `Inicia ${sel.horarioJogo}` : 'Aguardando início'}</span>`
-            : sel.quarto === 'FIM'
-              ? `<span class="text-[11px] text-slate-400">Encerrado${textoMinutos}</span>`
-              : sel.emQuadra
-                ? `<span class="inline-flex items-center gap-1.5 text-[11px] text-emerald-400 font-medium"><span class="w-2 h-2 rounded-full bg-emerald-400 pulse-dot"></span>Em quadra${textoMinutos}${textoRelogio}</span>`
-                : `<span class="text-[11px] text-slate-400">No banco${textoMinutos}${textoRelogio}</span>`;
           const opcoesQuarto = QUARTOS.map(q =>
             `<option value="${q}" ${sel.quarto === q ? 'selected' : ''}>${q}</option>`
           ).join('');
+
+          const detalheComboHTML = sel.detalheCombo ? `
+            <div class="text-xs text-slate-300 mt-1 flex flex-wrap gap-2">
+              ${sel.detalheCombo.pts !== undefined ? `<span>${sel.detalheCombo.pts} PTS</span>` : ''}
+              ${sel.detalheCombo.reb !== undefined ? `<span>${sel.detalheCombo.reb} REB</span>` : ''}
+              ${sel.detalheCombo.ast !== undefined ? `<span>${sel.detalheCombo.ast} AST</span>` : ''}
+            </div>
+          ` : '';
+
+          const detalheDDHTML = (sel.mercado === 'Duplo-Duplo' && sel.detalheDD) ? `
+            <div class="text-xs text-slate-300 mt-1 flex gap-2">
+              <span class="${sel.detalheDD.pts >= 10 ? 'text-emerald-400 font-bold' : ''}">${sel.detalheDD.pts} PTS</span>
+              <span>•</span>
+              <span class="${sel.detalheDD.reb >= 10 ? 'text-emerald-400 font-bold' : ''}">${sel.detalheDD.reb} REB</span>
+              <span>•</span>
+              <span class="${sel.detalheDD.ast >= 10 ? 'text-emerald-400 font-bold' : ''}">${sel.detalheDD.ast} AST</span>
+            </div>
+          ` : '';
+
+          const labelMercado = sel.mercado === 'Vitória do Time'
+            ? `${sel.mercado}: <strong class="text-slate-200">${bateu ? 'Vencendo' : 'Atrás'}</strong>`
+            : `${sel.mercado}: <strong class="text-slate-200">${sel.atual}</strong> / ${sel.meta}`;
 
           return `
             <div class="p-3 rounded-xl border ${bordaItem} bg-slate-950/60 space-y-2.5">
@@ -756,26 +918,19 @@
                   ${alertaBlowout}
                 </div>
                 <div class="flex items-center gap-2">
-                  ${statusQuadra}
+                  ${renderizarStatusQuadra(sel)}
                   <select onchange="alterarQuartoManual('${bilhete.id}', ${idx}, this.value)"
                     class="bg-slate-900 border border-slate-700 rounded px-1.5 py-1 text-[11px] text-slate-200 focus:outline-none focus:border-emerald-500">
                     ${opcoesQuarto}
                   </select>
                 </div>
               </div>
-                <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center justify-between gap-2">
                 <div class="min-w-0">
                   <p class="text-sm font-bold text-white truncate">${sel.jogador}</p>
-                  <p class="text-xs text-slate-400">${sel.mercado}: <strong class="text-slate-200">${sel.atual}</strong> / ${sel.meta}</p>
-                  ${sel.mercado === 'Duplo-Duplo' && sel.detalheDD ? `
-                    <div class="text-xs text-slate-300 mt-1 flex gap-2">
-                      <span class="${sel.detalheDD.pts >= 10 ? 'text-emerald-400 font-bold' : ''}">${sel.detalheDD.pts} PTS</span>
-                      <span>•</span>
-                      <span class="${sel.detalheDD.reb >= 10 ? 'text-emerald-400 font-bold' : ''}">${sel.detalheDD.reb} REB</span>
-                      <span>•</span>
-                      <span class="${sel.detalheDD.ast >= 10 ? 'text-emerald-400 font-bold' : ''}">${sel.detalheDD.ast} AST</span>
-                    </div>
-                  ` : ''}
+                  <p class="text-xs text-slate-400">${labelMercado}</p>
+                  ${detalheDDHTML}
+                  ${detalheComboHTML}
                 </div>
                 <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
                   <div class="text-right mr-0.5">${badgeStatus}</div>
@@ -844,12 +999,17 @@
       const sel = b.selecoes[selIdx];
       if (lado === 'casa') sel.placarCasa = Math.max(0, sel.placarCasa + delta);
       else sel.placarFora = Math.max(0, sel.placarFora + delta);
+
       bilhetes.forEach(outroB => {
         if (outroB.status !== 'PENDENTE') return;
         outroB.selecoes.forEach(outroS => {
           if (outroS.timeCasa === sel.timeCasa && outroS.timeFora === sel.timeFora) {
             outroS.placarCasa = sel.placarCasa;
             outroS.placarFora = sel.placarFora;
+            if (ehMercadoDeTime(outroS.mercado)) {
+              const calc = calcularMercadoDeTime(outroS);
+              if (calc) outroS.atual = calc.atual;
+            }
           }
         });
       });
@@ -864,8 +1024,10 @@
       sel.quarto = novoQuarto;
       if (novoQuarto === 'FIM') {
         sel.emQuadra = false;
+        sel.statusJogo = 'ENCERRADO';
         if (sel.atual < sel.meta) sel.perdida = true;
       } else {
+        sel.statusJogo = novoQuarto === 'OT' ? 'PRORROGACAO' : 'AO_VIVO';
         sel.perdida = false;
       }
       salvarNoLocalStorage();
@@ -888,38 +1050,34 @@
     }
 
     // ---------------------------------------------------------------------
-    // ABA 2: FORMULÁRIO & LEITOR OCR MELHORADO
+    // ABA 2: FORMULÁRIO & LEITOR OCR
     // ---------------------------------------------------------------------
     function adicionarLinhaSelecao(jogador = '', jogo = '', mercado = 'Pontos', meta = '') {
       const container = document.getElementById('container-selecoes-form');
       const div = document.createElement('div');
       div.className = 'p-3 rounded-xl bg-slate-950/80 border border-slate-800 space-y-2.5 selecao-row relative';
+      const opcoesMercado = MERCADOS_OPCOES.map(m =>
+        `<option value="${m.val}" ${mercado === m.val ? 'selected' : ''}>${m.label}</option>`
+      ).join('');
+
       div.innerHTML = `
         <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-start">
           <div class="sm:col-span-5 relative">
-            <label class="block text-[10px] uppercase tracking-wider text-slate-400 mb-1">Jogador</label>
-            <input type="text" placeholder="Digite o nome..." value="${jogador}" required autocomplete="off"
+            <label class="block text-[10px] uppercase tracking-wider text-slate-400 mb-1">Jogador / Time</label>
+            <input type="text" placeholder="Ex: Jayson Tatum ou BOS" value="${jogador}" required autocomplete="off"
               oninput="filtrarSugestoesJogador(this)" onfocus="filtrarSugestoesJogador(this)" onblur="esconderSugestoesComDelay(this)"
               class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-xs sm:text-sm text-white focus:border-emerald-500 focus:outline-none inp-jogador" />
             <div class="sugestoes-box hidden absolute left-0 right-0 top-full mt-1 z-40 max-h-48 overflow-y-auto bg-slate-900 border border-slate-700 rounded-xl shadow-2xl divide-y divide-slate-800"></div>
           </div>
           <div class="sm:col-span-3">
             <label class="block text-[10px] uppercase tracking-wider text-slate-400 mb-1">Jogo</label>
-            <input type="text" placeholder="Ex: MIL x BOS" value="${jogo}" required
+            <input type="text" placeholder="Ex: BOS x DET" value="${jogo}" required
               class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-2 text-xs sm:text-sm text-white uppercase focus:border-emerald-500 focus:outline-none inp-jogo" />
           </div>
           <div class="sm:col-span-2">
             <label class="block text-[10px] uppercase tracking-wider text-slate-400 mb-1">Mercado</label>
             <select class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2 py-2 text-xs sm:text-sm text-white focus:border-emerald-500 focus:outline-none inp-mercado">
-              <option value="Pontos" ${mercado === 'Pontos' ? 'selected' : ''}>Pontos</option>
-              <option value="Rebotes" ${mercado === 'Rebotes' ? 'selected' : ''}>Rebotes</option>
-              <option value="Assistências" ${mercado === 'Assistências' ? 'selected' : ''}>Assistências</option>
-              <option value="Cestas de 3" ${mercado === 'Cestas de 3' ? 'selected' : ''}>Cestas de 3</option>
-              <option value="PR (Pts+Reb)" ${mercado === 'PR (Pts+Reb)' ? 'selected' : ''}>Pts + Reb (PR)</option>
-              <option value="PA (Pts+Ast)" ${mercado === 'PA (Pts+Ast)' ? 'selected' : ''}>Pts + Ast (PA)</option>
-              <option value="RA (Reb+Ast)" ${mercado === 'RA (Reb+Ast)' ? 'selected' : ''}>Reb + Ast (RA)</option>
-              <option value="PRA (Pts+Reb+Ast)" ${mercado === 'PRA (Pts+Reb+Ast)' ? 'selected' : ''}>PRA (Pts+Reb+Ast)</option>
-              <option value="Duplo-Duplo" ${mercado === 'Duplo-Duplo' ? 'selected' : ''}>Duplo-Duplo</option>
+              ${opcoesMercado}
             </select>
           </div>
           <div class="sm:col-span-2 flex items-end gap-1.5">
@@ -1039,7 +1197,7 @@
           const extraido = interpretarTextoBilheteOCR(textoBruto);
           aplicarDadosOCRNoFormulario(extraido);
           statusOcr.textContent = `✓ OCR concluído (${extraido.selecoes.length} seleção(ões) detectada(s)). Confira antes de salvar.`;
-          mostrarToast('📸 Print lido com contraste reforçado! Confira os campos.');
+          mostrarToast('📸 Print lido! Confira os campos antes de salvar.');
         } catch (err) {
           statusOcr.textContent = '⚠️ Falha ao rodar OCR no navegador. Preencha manualmente ao lado.';
         }
@@ -1048,6 +1206,16 @@
     }
 
     function detectarMercadoNaLinha(linhaNorm) {
+      if (linhaNorm.includes('total de pontos') || linhaNorm.includes('total pontos')) {
+        if (linhaNorm.includes('jogo') || linhaNorm.includes('partida') || linhaNorm.includes('ambos')) {
+          return 'Total Pontos Jogo';
+        }
+        return 'Total Pontos Time';
+      }
+      if (linhaNorm.includes('vencedor') || linhaNorm.includes('vitoria') || linhaNorm.includes('moneyline') || linhaNorm.includes('para vencer')) {
+        return 'Vitória do Time';
+      }
+
       const temPts = linhaNorm.includes('pts') || linhaNorm.includes('point') || linhaNorm.includes('ponto');
       const temReb = linhaNorm.includes('reb') || linhaNorm.includes('rebound');
       const temAst = linhaNorm.includes('ast') || linhaNorm.includes('assist');
@@ -1055,7 +1223,6 @@
       if (/duplo\s*-?\s*duplo|double\s*-?\s*double|\bdd\b/.test(linhaNorm)) {
         return 'Duplo-Duplo';
       }
-
       if (linhaNorm.includes('pra') || (temPts && temReb && temAst)) return 'PRA (Pts+Reb+Ast)';
       if ((temPts && temReb) || linhaNorm.includes('pts + reb') || linhaNorm.includes('pts+reb')) return 'PR (Pts+Reb)';
       if ((temPts && temAst) || linhaNorm.includes('pts + ast') || linhaNorm.includes('pts+ast')) return 'PA (Pts+Ast)';
@@ -1071,17 +1238,7 @@
       return null;
     }
 
-    function calcularProgressoDuploDuplo(stats) {
-      const categorias = [
-        Number(stats?.pontos || 0),
-        Number(stats?.rebotes || 0),
-        Number(stats?.assistencias || 0)
-      ];
-      return categorias.filter(v => v >= 10).length;
-    }
-
     function extrairJogoDoTexto(texto) {
-      // Sem flag /i e exigindo espaços ao redor para não confundir nomes como "Maxey" com "MA x EY"
       const matchSiglas = texto.match(/\b([A-Z]{2,3})\s+(?:x|vs|VS|-|@)\s+([A-Z]{2,3})\b/);
       if (matchSiglas) return `${matchSiglas[1]} x ${matchSiglas[2]}`;
 
@@ -1101,6 +1258,7 @@
     function extrairMetaDoBloco(blocoTexto) {
       const limpo = (blocoTexto || '')
         .replace(/r\$\s*\d+(?:[.,]\d{1,2})?/gi, ' ')
+        .replace(/\b\d+(?:[.,]\d{1,2})?\s*brl\b/gi, ' ')
         .replace(/\b\d{1,2}:\d{2}\b/g, ' ')
         .replace(/\b\d{1,2}\/\d{1,2}(?:\/\d{2,4})?\b/g, ' ');
 
@@ -1109,18 +1267,12 @@
       );
       if (matchDireto) {
         const num = parseFloat((matchDireto[1] || matchDireto[2]).replace(',', '.'));
-        if (!Number.isNaN(num) && num > 0 && num < 150) return Math.ceil(num);
-      }
-
-      const matchEspaco = limpo.match(/(?:mais(?:\s+de)?|over|acima(?:\s+de)?)\s*(\d{1,2})\s+([50])\b/i);
-      if (matchEspaco) {
-        const num = parseFloat(`${matchEspaco[1]}.${matchEspaco[2]}`);
-        if (!Number.isNaN(num) && num > 0 && num < 150) return Math.ceil(num);
+        if (!Number.isNaN(num) && num > 0 && num < 400) return Math.ceil(num);
       }
 
       const numeros = Array.from(limpo.matchAll(/\b(\d+(?:[.,]\d{1,2})?)\b/g))
         .map(m => parseFloat(m[1].replace(',', '.')))
-        .filter(n => !Number.isNaN(n) && n > 0 && n < 100);
+        .filter(n => !Number.isNaN(n) && n > 0 && n < 300);
       return numeros.length > 0 ? Math.ceil(numeros[0]) : '';
     }
 
@@ -1140,30 +1292,20 @@
       const bloqueados = [
         'simples', 'multipla', 'aberto', 'encerrado', 'resolvido',
         'cotacoes', 'valor total', 'ganho possivel', 'ganhos potenciais',
-        'criar aposta', 'aposta', 'pontos', 'rebotes', 'assistencias',
+        'retorno potencial', 'criar aposta', 'aposta', 'pontos', 'rebotes', 'assistencias',
         'cestas de 3', 'incluindo prorrogacao', 'incluindo', 'prorrogacao',
         'ao vivo', 'duplo', 'fazer', 'para fazer', 'double',
-        'betaro', 'betarobet', '99play', 'br365', 'bet365', 'superbet', 'betano',
-        'velvetspin', 'velve', 'tspin', 'velvet'
+        'betaro', 'betarobet', '99play', 'br365', 'bet365', 'superbet', 'betano'
       ];
       if (bloqueados.some(b => norm.includes(b))) return '';
-
-      const ehTimeNBA = TIMES_NBA_MAP.some(time =>
-        time.termos.some(termo =>
-          termo.length <= 3 ? new RegExp(`\\b${termo}\\b`, 'i').test(norm) : norm.includes(termo)
-        )
-      );
-      if (ehTimeNBA) return '';
-
       if (limpo.split(/\s+/).length < 2) return '';
-
       return limpo;
     }
+
     function interpretarTextoBilheteOCR(texto) {
       const linhas = texto.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
       const textoNorm = normalizarTexto(texto);
 
-      // 1) Casas conhecidas
       const casasConhecidas = [
         { chave: 'br365', label: 'BR365' },
         { chave: '99play', label: '99play' },
@@ -1188,94 +1330,115 @@
       const casaMatch = casasConhecidas.find(c => textoNorm.includes(c.chave));
       let casa = casaMatch ? casaMatch.label : '';
 
-      // 2) Domínio no rodapé (ex: br365.xyz, 99play.io)
       if (!casa) {
         const matchDominio = texto.match(/\b([a-z0-9-]{3,20})\.(?:bet\.br|com\.br|com|bet|xin|xyz|net|io)\b/i);
         if (matchDominio) casa = matchDominio[1].toUpperCase();
       }
 
-      // 3) Fallback da 1ª linha (logo no topo)
-     if (!casa && linhas.length > 0) {
+      if (!casa && linhas.length > 0) {
         const topo = linhas[0].replace(/[^a-zA-Z0-9\s.-]/g, '').trim();
         const topoNorm = normalizarTexto(topo);
-        const ehLixo = ['simples', 'multipla', 'aberto', 'encerrado', 'ao vivo', 'cotacoes'].some(p => topoNorm.includes(p));
+        const ehLixo = ['simples', 'multipla', 'aberto', 'encerrado', 'ao vivo', 'cotacoes', 'compartilhar'].some(p => topoNorm.includes(p));
         if (topo.length >= 3 && topo.length <= 20 && !ehLixo) casa = topo;
       }
 
       let valor = '';
       const matchValorLinha = texto.match(/(?:valor(?:\s+total)?(?:\s+de\s+aposta)?|aposta)\s*[:\-]?\s*R?\$?\s*(\d+(?:[.,]\d{1,2})?)/i);
+      const matchValorBRL = texto.match(/\b(\d+(?:[.,]\d{1,2})?)\s*BRL\b/i);
       const matchValorRS = texto.match(/R\$\s*(\d+(?:[.,]\d{1,2})?)/i);
       if (matchValorLinha) valor = parseFloat(matchValorLinha[1].replace(',', '.'));
+      else if (matchValorBRL) valor = parseFloat(matchValorBRL[1].replace(',', '.'));
       else if (matchValorRS) valor = parseFloat(matchValorRS[1].replace(',', '.'));
+
+      // Correção da Odd: ignora retorno/ganho potencial, BRL e prioriza odd ativa (evita 75,00 ou odd riscada)
       let odd = '';
-      // Usa textoNorm (sem acentos: "cotacoes totais") e também busca odd com ">" ou "»"
+      const linhasSemRetorno = linhas.filter(l => {
+        const n = normalizarTexto(l);
+        return !/(retorno|ganho|pagamento|potencial|possivel|aposta|valor\s+total|brl|r\$)/.test(n);
+      });
+
       const matchOddTotal = textoNorm.match(/(?:cotacoes\s+totais|odd\s+total)\s*[:\-]?\s*(\d+[.,]\d{1,2})/i);
       const matchOddSeta = texto.match(/[>»›]\s*(\d+[.,]\d{1,2})/);
       const matchOddLabel = textoNorm.match(/(?:odd|cotacao|@)\s*[:\-]?\s*(\d+[.,]\d{1,2})/i);
 
-      if (matchOddTotal) odd = parseFloat(matchOddTotal[1].replace(',', '.'));
-      else if (matchOddSeta) odd = parseFloat(matchOddSeta[1].replace(',', '.'));
-      else if (matchOddLabel) odd = parseFloat(matchOddLabel[1].replace(',', '.'));
-      else {
-        // Remove valores em R$ antes de procurar uma odd solta (para nunca pegar o Ganho possível)
-        const textoSemRS = texto.replace(/R\$\s*\d+(?:[.,]\d{1,2})?/gi, ' ');
-        const decimais = Array.from(textoSemRS.matchAll(/\b(\d+[.,]\d{2})\b/g))
+      if (matchOddTotal) {
+        odd = parseFloat(matchOddTotal[1].replace(',', '.'));
+      } else if (matchOddSeta) {
+        odd = parseFloat(matchOddSeta[1].replace(',', '.'));
+      } else if (matchOddLabel) {
+        odd = parseFloat(matchOddLabel[1].replace(',', '.'));
+      } else {
+        const textoFiltrado = linhasSemRetorno
+          .join(' ')
+          .replace(/r\$\s*\d+(?:[.,]\d{1,2})?/gi, ' ')
+          .replace(/\b\d+(?:[.,]\d{1,2})?\s*brl\b/gi, ' ');
+
+        const decimais = Array.from(textoFiltrado.matchAll(/\b(\d+[.,]\d{2})\b/g))
           .map(m => parseFloat(m[1].replace(',', '.')))
-          .filter(n => n > 1.01 && n < 500);
-        if (decimais.length > 0) odd = decimais[decimais.length - 1];
+          .filter(n => n >= 1.02 && n <= 30);
+
+        if (decimais.length > 0) {
+          odd = decimais[decimais.length - 1];
+        } else if (valor > 0) {
+          const matchRetorno = texto.match(/(?:retorno(?:\s+potencial)?|ganho)\s*[:\-]?\s*(\d+(?:[.,]\d{1,2})?)/i);
+          if (matchRetorno) {
+            const ret = parseFloat(matchRetorno[1].replace(',', '.'));
+            if (ret > valor) odd = Number((ret / valor).toFixed(2));
+          }
+        }
       }
 
-      let jogoCorrente = extrairJogoDoTexto(linhas.slice(0, 6).join(' ')) || extrairJogoDoTexto(texto) || '';
+      if (!odd && valor > 0) {
+        const semMoedaNums = Array.from(texto.replace(/\b\d+(?:[.,]\d{1,2})?\s*BRL\b/gi, ' ').matchAll(/\b(\d+[.,]\d{2})\b/g))
+          .map(m => parseFloat(m[1].replace(',', '.')))
+          .filter(n => n > valor && n <= valor * 50);
+        if (semMoedaNums.length > 0) {
+          odd = Number((semMoedaNums[semMoedaNums.length - 1] / valor).toFixed(2));
+        }
+      }
+
+      let jogoCorrente = extrairJogoDoTexto(linhas.slice(0, 8).join(' ')) || extrairJogoDoTexto(texto) || '';
       const selecoes = [];
       const selecoesUsadas = new Set();
 
       linhas.forEach((linha, idx) => {
         if (linha.includes('...') || /©|®|™/.test(linha)) return;
-
         const linhaNorm = normalizarTexto(linha);
         const linhaAnterior = linhas[idx - 1] || '';
         const linhaSeguinte = linhas[idx + 1] || '';
         const linhaMais2 = linhas[idx + 2] || '';
 
-        const parVizinho = [linha, linhaSeguinte].join(' ');
-        const jogoDetectado = extrairJogoDoTexto(parVizinho) || extrairJogoDoTexto(linha);
+        const jogoDetectado = extrairJogoDoTexto([linha, linhaSeguinte].join(' ')) || extrairJogoDoTexto(linha);
         if (jogoDetectado) jogoCorrente = jogoDetectado;
-
-        const timesIgnorar = /Indiana|Golden St|Lakers|Celtics|Bucks|Mavericks|Suns|Warriors|Pacers|Sixers|76ers|Knicks|Nuggets|Clippers|Heat|Bulls|Rockets|Grizzlies|Spurs|Pelicans|Kings|Hawks|Raptors|Cavaliers|Magic|Pistons|Hornets|Wizards|Nets|Jazz|Timberwolves|Thunder|Blazers/i;
-        if (timesIgnorar.test(linha) && !/\b(mais|menos|over|under|\d+[.,]5)\b/i.test(linha)) return;
 
         const jogadorCatalogo = catalogoJogadores.find(item => {
           const nomeNorm = normalizarTexto(item.jogador);
           if (linhaNorm.includes(nomeNorm)) return true;
           const partes = nomeNorm.split(/\s+/).filter(p => p.length > 2);
-          if (partes.length >= 2) {
-            return linhaNorm.includes(partes[0]) && linhaNorm.includes(partes[partes.length - 1]);
-          }
-          return false;
+          return partes.length >= 2 && linhaNorm.includes(partes[0]) && linhaNorm.includes(partes[partes.length - 1]);
         });
 
         const nomeFinal = jogadorCatalogo ? jogadorCatalogo.jogador : limparNomeJogadorDaLinha(linha);
         if (!nomeFinal) return;
 
-        // Busca o mercado na linha de cima (99play), na própria linha, ou até 2 linhas abaixo (Betaro)
         const mercado =
           detectarMercadoNaLinha(normalizarTexto(linhaAnterior)) ||
           detectarMercadoNaLinha(linhaNorm) ||
-          
           detectarMercadoNaLinha(normalizarTexto(linhaSeguinte)) ||
           detectarMercadoNaLinha(normalizarTexto(linhaMais2)) ||
           'Pontos';
 
-        // Prioriza a linha seguinte se ela tiver "mais/menos" (caso Betaro: "(ORL) mais 5,5")
-      const meta = mercado === 'Duplo-Duplo'
+        const meta = mercado === 'Duplo-Duplo'
           ? '2'
-          : (
-              (/\b(?:mais|menos|over|under)\b/i.test(linhaSeguinte) ? extrairMetaDoBloco(linhaSeguinte) : '') ||
-              extrairMetaDoBloco(linha) ||
-              extrairMetaDoBloco(linhaSeguinte) ||
-              extrairMetaDoBloco(linhaAnterior)
-            );
-        // Permite múltiplos mercados do mesmo jogador (ex: Cooper Flagg Pontos + Rebotes)
+          : mercado === 'Vitória do Time'
+            ? '1'
+            : (
+                (/\b(?:mais|menos|over|under)\b/i.test(linhaSeguinte) ? extrairMetaDoBloco(linhaSeguinte) : '') ||
+                extrairMetaDoBloco(linha) ||
+                extrairMetaDoBloco(linhaSeguinte) ||
+                extrairMetaDoBloco(linhaAnterior)
+              );
+
         const chaveUnica = `${normalizarTexto(nomeFinal)}|${mercado}|${meta}`;
         if (selecoesUsadas.has(chaveUnica)) return;
         selecoesUsadas.add(chaveUnica);
@@ -1307,13 +1470,11 @@
 
     function carregarPrintExemplo() {
       document.getElementById('input-casa').value = 'Bet365';
-      document.getElementById('input-valor').value = '45.00';
-      document.getElementById('input-odd').value = '4.10';
+      document.getElementById('input-valor').value = '50.00';
+      document.getElementById('input-odd').value = '1.50';
       const container = document.getElementById('container-selecoes-form');
       container.innerHTML = '';
-      adicionarLinhaSelecao('Shai Gilgeous-Alexander', 'OKC x LAC', 'Pontos', 30);
-      adicionarLinhaSelecao('Nikola Jokić', 'DEN x SAC', 'Rebotes', 12);
-      adicionarLinhaSelecao('Jalen Brunson', 'NYK x MIA', 'Assistências', 6);
+      adicionarLinhaSelecao('Jayson Tatum', 'BOS x DET', 'Assistências', 5);
       mostrarToast('✨ Exemplo rápido preenchido!');
     }
 
@@ -1329,26 +1490,33 @@
       }
 
       const selecoes = Array.from(rows).map(row => {
-     const jogoRaw = row.querySelector('.inp-jogo').value.trim().toUpperCase();
-     const partes = jogoRaw.split(/X|VS|-|@/).map(p => p.trim()).filter(Boolean);
-     return {
-       jogador: row.querySelector('.inp-jogador').value.trim(),
-       timeCasa: partes[0] || 'CASA',
-       placarCasa: 0,
-       timeFora: partes[1] || 'FORA',
-       placarFora: 0,
-       mercado: row.querySelector('.inp-mercado').value,
-       meta: parseInt(row.querySelector('.inp-meta').value, 10),
-       atual: 0,
-       quarto: 'PRE',
-       relogio: '',
-       horarioJogo: '',
-       minutos: '',
-       jogoIniciado: false,
-       emQuadra: false,
-       perdida: false
-     };
-   }); 
+        const jogadorRaw = row.querySelector('.inp-jogador').value.trim();
+        const jogoRaw = row.querySelector('.inp-jogo').value.trim().toUpperCase();
+        const partes = jogoRaw.split(/X|VS|-|@/).map(p => p.trim()).filter(Boolean);
+        const mercado = row.querySelector('.inp-mercado').value;
+        const metaDigitada = parseInt(row.querySelector('.inp-meta').value, 10) || 1;
+        const timeAlvo = detectarTricodeTime(jogadorRaw);
+
+        return {
+          jogador: jogadorRaw,
+          timeAlvo,
+          timeCasa: partes[0] || timeAlvo || 'CASA',
+          placarCasa: 0,
+          timeFora: partes[1] || 'FORA',
+          placarFora: 0,
+          mercado,
+          meta: mercado === 'Vitória do Time' ? 1 : metaDigitada,
+          atual: 0,
+          quarto: 'PRE',
+          statusJogo: 'PRE',
+          relogio: '',
+          horarioJogo: '',
+          minutos: '',
+          jogoIniciado: false,
+          emQuadra: false,
+          perdida: false
+        };
+      });
 
       const agora = new Date();
       const data = agora.toLocaleDateString('pt-BR');
@@ -1379,15 +1547,13 @@
       mostrarToast(`✅ Bilhete #${maiorNumero + 1} salvo no Painel Ao Vivo!`);
     }
 
-    // ---------------------------------------------------------------------
-    // ABAS APOSTAS, HISTÓRICO, FILTROS DE DATA & JOGOS DO DIA
-    // ---------------------------------------------------------------------
     function encerrarBilhete(id, novoStatus) {
       const bilhete = bilhetes.find(b => b.id === id);
       if (!bilhete) return;
       bilhete.status = novoStatus;
       bilhete.selecoes.forEach(s => {
         s.quarto = 'FIM';
+        s.statusJogo = 'ENCERRADO';
         s.emQuadra = false;
         if (novoStatus === 'GREEN' && s.atual < s.meta) s.atual = s.meta;
         if (novoStatus === 'RED' && s.atual < s.meta) s.perdida = true;
@@ -1404,7 +1570,10 @@
       if (!bilhete) return;
       bilhete.status = 'PENDENTE';
       bilhete.selecoes.forEach(s => {
-        if (s.quarto === 'FIM') s.quarto = '4º Q';
+        if (s.quarto === 'FIM') {
+          s.quarto = '4º Q';
+          s.statusJogo = 'AO_VIVO';
+        }
         s.perdida = false;
       });
       salvarNoLocalStorage();
@@ -1414,23 +1583,23 @@
     }
 
     function filtrarHistorico(filtro, botaoClicado) {
-   filtroHistoricoAtual = filtro;
-   document.querySelectorAll('.filtro-hist-btn').forEach(btn => {
-     const ativo = btn === botaoClicado;
-     btn.classList.toggle('bg-slate-700', ativo);
-     btn.classList.toggle('text-white', ativo);
-     btn.classList.toggle('font-semibold', ativo);
-     btn.classList.toggle('text-slate-400', !ativo);
-     btn.classList.toggle('font-medium', !ativo);
-   });
+      filtroHistoricoAtual = filtro;
+      document.querySelectorAll('.filtro-hist-btn').forEach(btn => {
+        const ativo = btn === botaoClicado;
+        btn.classList.toggle('bg-slate-700', ativo);
+        btn.classList.toggle('text-white', ativo);
+        btn.classList.toggle('font-semibold', ativo);
+        btn.classList.toggle('text-slate-400', !ativo);
+        btn.classList.toggle('font-medium', !ativo);
+      });
 
-   const ehAoVivo = filtro === 'AO_VIVO';
-   document.getElementById('lista-grupos-aovivo').classList.toggle('hidden', !ehAoVivo);
-   document.getElementById('box-filtro-pendentes').classList.toggle('hidden', !ehAoVivo);
-   document.getElementById('lista-historico').classList.toggle('hidden', ehAoVivo);
-   if (ehAoVivo) renderizarPainelAoVivo();
-   else renderizarHistorico();
- }
+      const ehAoVivo = filtro === 'AO_VIVO';
+      document.getElementById('lista-grupos-aovivo').classList.toggle('hidden', !ehAoVivo);
+      document.getElementById('box-filtro-pendentes').classList.toggle('hidden', !ehAoVivo);
+      document.getElementById('lista-historico').classList.toggle('hidden', ehAoVivo);
+      if (ehAoVivo) renderizarPainelAoVivo();
+      else renderizarHistorico();
+    }
 
     function parseDataBR(dataStr) {
       if (!dataStr) return null;
@@ -1513,17 +1682,19 @@
       renderizarGraficoBanca();
       mostrarToast('↺ Banca inicial resetada para o modo automático.');
     }
-    
+
     function calcularMetricas(lista) {
       let lucro = 0, totalApostado = 0, greens = 0, reds = 0, push = 0;
       lista.forEach(b => {
+        const valor = Number(b.valor) || 0;
+        const odd = Number(b.odd) || 1;
         if (b.status === 'GREEN') {
-          lucro += (b.valor * b.odd) - b.valor;
-          totalApostado += b.valor;
+          lucro += (valor * odd) - valor;
+          totalApostado += valor;
           greens++;
         } else if (b.status === 'RED') {
-          lucro -= b.valor;
-          totalApostado += b.valor;
+          lucro -= valor;
+          totalApostado += valor;
           reds++;
         } else if (b.status === 'PUSH') {
           push++;
@@ -1590,22 +1761,24 @@
       }
 
       container.innerHTML = filtrados.map(b => {
+        const valor = Number(b.valor) || 0;
+        const odd = Number(b.odd) || 1;
         let badge = '', valorImpacto = '';
         if (b.status === 'GREEN') {
           badge = `<span class="px-2.5 py-1 rounded-lg text-xs font-bold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">GREEN</span>`;
-          valorImpacto = `<span class="text-sm font-bold text-emerald-400">+${formatarMoeda((b.valor * b.odd) - b.valor)}</span>`;
+          valorImpacto = `<span class="text-sm font-bold text-emerald-400">+${formatarMoeda((valor * odd) - valor)}</span>`;
         } else if (b.status === 'RED') {
           badge = `<span class="px-2.5 py-1 rounded-lg text-xs font-bold bg-rose-500/15 text-rose-400 border border-rose-500/30">RED</span>`;
-          valorImpacto = `<span class="text-sm font-bold text-rose-400">-${formatarMoeda(b.valor)}</span>`;
+          valorImpacto = `<span class="text-sm font-bold text-rose-400">-${formatarMoeda(valor)}</span>`;
         } else if (b.status === 'PUSH') {
           badge = `<span class="px-2.5 py-1 rounded-lg text-xs font-bold bg-slate-700/60 text-slate-200 border border-slate-600">PUSH</span>`;
           valorImpacto = `<span class="text-sm font-bold text-slate-300">R$ 0,00</span>`;
         } else {
           badge = `<span class="px-2.5 py-1 rounded-lg text-xs font-bold bg-amber-500/15 text-amber-400 border border-amber-500/30">PENDENTE</span>`;
-          valorImpacto = `<span class="text-xs text-slate-400">Aposta: ${formatarMoeda(b.valor)}</span>`;
+          valorImpacto = `<span class="text-xs text-slate-400">Aposta: ${formatarMoeda(valor)}</span>`;
         }
 
-        const resumoJogadores = b.selecoes
+        const resumoJogadores = (b.selecoes || [])
           .map(s => `${s.jogador} (${s.meta} ${s.mercado} • ${s.timeCasa} ${s.placarCasa}x${s.placarFora} ${s.timeFora})`)
           .join(' | ');
 
@@ -1614,7 +1787,7 @@
             <div class="space-y-1">
               <div class="flex items-center gap-2 flex-wrap">
                 ${badge}
-                <span class="text-xs text-slate-400">${b.data} • ${b.casa} • Odd ${b.odd.toFixed(2)}</span>
+                <span class="text-xs text-slate-400">${b.data} • ${b.casa} • Odd ${odd.toFixed(2)}</span>
               </div>
               <p class="text-sm font-bold text-white">${tituloAutomaticoBilhete(b)}</p>
               <p class="text-xs text-slate-400">${resumoJogadores}</p>
@@ -1628,7 +1801,7 @@
                   <button onclick="encerrarBilhete('${b.id}', 'RED')" class="px-2 py-1 rounded bg-rose-500/20 text-rose-400 text-xs font-bold">Red</button>
                 ` : `<button onclick="reabrirBilhete('${b.id}')" class="px-2 py-1 rounded bg-amber-500/20 text-amber-300 text-xs font-bold">↺ Reabrir</button>`}
                 <button onclick="abrirModalEdicao('${b.id}')" class="px-2 py-1 rounded bg-slate-800 hover:bg-sky-500/20 text-slate-300 hover:text-sky-300 text-xs font-semibold">Editar</button>
-             <button onclick="excluirBilhete('${b.id}')" class="px-2 py-1 rounded bg-slate-800 hover:bg-rose-500/20 text-slate-400 hover:text-rose-400 text-xs font-semibold">Excluir</button>
+                <button onclick="excluirBilhete('${b.id}')" class="px-2 py-1 rounded bg-slate-800 hover:bg-rose-500/20 text-slate-400 hover:text-rose-400 text-xs font-semibold">Excluir</button>
               </div>
             </div>
           </div>
@@ -1660,7 +1833,9 @@
       const encerrados = [...filtrados].reverse().filter(b => b.status === 'GREEN' || b.status === 'RED');
       const lucroPorDia = new Map();
       encerrados.forEach(b => {
-        const delta = b.status === 'GREEN' ? (b.valor * b.odd) - b.valor : -b.valor;
+        const valor = Number(b.valor) || 0;
+        const odd = Number(b.odd) || 1;
+        const delta = b.status === 'GREEN' ? (valor * odd) - valor : -valor;
         lucroPorDia.set(b.data, (lucroPorDia.get(b.data) || 0) + delta);
       });
 
@@ -1670,7 +1845,7 @@
 
       lucroPorDia.forEach((deltaDia, dataStr) => {
         saldoAcumulado += deltaDia;
-        labels.push(dataStr.slice(0, 5)); // ex: "19/12"
+        labels.push(dataStr.slice(0, 5));
         pontos.push(Number(saldoAcumulado.toFixed(2)));
       });
 
@@ -1703,64 +1878,69 @@
       });
       renderizarExtratoHistorico(filtrados);
     }
+
     function renderizarExtratoHistorico(lista) {
-   const container = document.getElementById('extrato-historico');
-   if (!container) return;
+      const container = document.getElementById('extrato-historico');
+      if (!container) return;
 
-   if (!lista || lista.length === 0) {
-     container.innerHTML = `<p class="text-xs text-slate-400 py-3 text-center">Nenhuma aposta no período selecionado.</p>`;
-     return;
-   }
+      if (!lista || lista.length === 0) {
+        container.innerHTML = `<p class="text-xs text-slate-400 py-3 text-center">Nenhuma aposta no período selecionado.</p>`;
+        return;
+      }
 
-   container.innerHTML = lista.map(b => {
-     let badge = '';
-     let valorImpacto = '';
+      container.innerHTML = lista.map(b => {
+        const valor = Number(b.valor) || 0;
+        const odd = Number(b.odd) || 1;
+        let badge = '';
+        let valorImpacto = '';
 
-     if (b.status === 'GREEN') {
-       badge = `<span class="px-2 py-0.5 rounded text-[11px] font-bold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">GREEN</span>`;
-       valorImpacto = `<span class="text-xs sm:text-sm font-bold text-emerald-400">+${formatarMoeda((b.valor * b.odd) - b.valor)}</span>`;
-     } else if (b.status === 'RED') {
-       badge = `<span class="px-2 py-0.5 rounded text-[11px] font-bold bg-rose-500/15 text-rose-400 border border-rose-500/30">RED</span>`;
-       valorImpacto = `<span class="text-xs sm:text-sm font-bold text-rose-400">-${formatarMoeda(b.valor)}</span>`;
-     } else if (b.status === 'PUSH') {
-       badge = `<span class="px-2 py-0.5 rounded text-[11px] font-bold bg-slate-700/60 text-slate-200 border border-slate-600">PUSH</span>`;
-       valorImpacto = `<span class="text-xs sm:text-sm font-bold text-slate-300">R$ 0,00</span>`;
-     } else {
-       badge = `<span class="px-2 py-0.5 rounded text-[11px] font-bold bg-amber-500/15 text-amber-400 border border-amber-500/30">PENDENTE</span>`;
-       valorImpacto = `<span class="text-xs text-slate-400">Aposta: ${formatarMoeda(b.valor)}</span>`;
-     }
+        if (b.status === 'GREEN') {
+          badge = `<span class="px-2 py-0.5 rounded text-[11px] font-bold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">GREEN</span>`;
+          valorImpacto = `<span class="text-xs sm:text-sm font-bold text-emerald-400">+${formatarMoeda((valor * odd) - valor)}</span>`;
+        } else if (b.status === 'RED') {
+          badge = `<span class="px-2 py-0.5 rounded text-[11px] font-bold bg-rose-500/15 text-rose-400 border border-rose-500/30">RED</span>`;
+          valorImpacto = `<span class="text-xs sm:text-sm font-bold text-rose-400">-${formatarMoeda(valor)}</span>`;
+        } else if (b.status === 'PUSH') {
+          badge = `<span class="px-2 py-0.5 rounded text-[11px] font-bold bg-slate-700/60 text-slate-200 border border-slate-600">PUSH</span>`;
+          valorImpacto = `<span class="text-xs sm:text-sm font-bold text-slate-300">R$ 0,00</span>`;
+        } else {
+          badge = `<span class="px-2 py-0.5 rounded text-[11px] font-bold bg-amber-500/15 text-amber-400 border border-amber-500/30">PENDENTE</span>`;
+          valorImpacto = `<span class="text-xs text-slate-400">Aposta: ${formatarMoeda(valor)}</span>`;
+        }
 
-     const resumo = b.selecoes
-       .map(s => `${s.jogador} (${s.meta} ${s.mercado})`)
-       .join(' • ');
+        const resumo = (b.selecoes || [])
+          .map(s => `${s.jogador} (${s.meta} ${s.mercado})`)
+          .join(' • ');
 
-     return `
-       <div class="p-3 rounded-xl bg-slate-950/70 border border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-         <div class="min-w-0">
-           <div class="flex items-center gap-2 flex-wrap">
-             ${badge}
-             <span class="text-[11px] text-slate-400">${b.data} • ${b.casa} • Odd ${b.odd.toFixed(2)} • Aposta ${formatarMoeda(b.valor)}</span>
-           </div>
-           <p class="text-xs sm:text-sm font-bold text-white mt-1">${tituloAutomaticoBilhete(b)}</p>
-           <p class="text-[11px] text-slate-400 truncate">${resumo}</p>
-         </div>
-         <div class="shrink-0 text-right">${valorImpacto}</div>
-       </div>
-     `;
-   }).join('');
- }
+        return `
+          <div class="p-3 rounded-xl bg-slate-950/70 border border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div class="min-w-0">
+              <div class="flex items-center gap-2 flex-wrap">
+                ${badge}
+                <span class="text-[11px] text-slate-400">${b.data} • ${b.casa} • Odd ${odd.toFixed(2)} • Aposta ${formatarMoeda(valor)}</span>
+              </div>
+              <p class="text-xs sm:text-sm font-bold text-white mt-1">${tituloAutomaticoBilhete(b)}</p>
+              <p class="text-[11px] text-slate-400 truncate">${resumo}</p>
+            </div>
+            <div class="shrink-0 text-right">${valorImpacto}</div>
+          </div>
+        `;
+      }).join('');
+    }
+
     function renderizarJogosDoDia() {
       const container = document.getElementById('lista-jogos-dia');
       const statusEl = document.getElementById('status-jogos-dia');
       if (!container) return;
       if (!jogosDoDiaCache || jogosDoDiaCache.length === 0) {
-        container.innerHTML = `<p class="text-xs text-slate-400 col-span-full py-6 text-center">Nenhum jogo carregado ainda. Clique em Atualizar.</p>`;
+        container.innerHTML = `<p class="text-xs text-slate-400 col-span-full py-6 text-center">Nenhum jogo carregado ainda. Clique em Atualizar agora.</p>`;
         return;
       }
       if (statusEl) statusEl.textContent = `${jogosDoDiaCache.length} jogo(s) encontrado(s) hoje na ESPN.`;
       container.innerHTML = jogosDoDiaCache.map(j => {
-       const badge = j.status === 2
-          ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-400">AO VIVO • ${j.quarto}${j.relogio ? ` ${j.relogio}` : ''}</span>`
+        const qNorm = normalizarQuartoNBA(j.quarto, j.relogio, j.statusDetalhe);
+        const badge = j.status === 2
+          ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-400">${qNorm.statusJogo === 'INTERVALO' ? 'INTERVALO' : `AO VIVO • ${qNorm.quarto}${qNorm.relogio ? ` ${qNorm.relogio}` : ''}`}</span>`
           : j.status === 3
             ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded bg-slate-700 text-slate-300">ENCERRADO</span>`
             : `<span class="text-[10px] font-bold px-2 py-0.5 rounded bg-sky-500/15 text-sky-400">AGENDADO${j.horario ? ` • ${j.horario}` : ''}</span>`;
@@ -1780,9 +1960,6 @@
       }).join('');
     }
 
-    // ---------------------------------------------------------------------
-    // MODAL DE EDIÇÃO
-    // ---------------------------------------------------------------------
     function abrirModalEdicao(id) {
       const b = bilhetes.find(item => item.id === id);
       if (!b) return;
@@ -1791,20 +1968,8 @@
       document.getElementById('edit-valor').value = b.valor;
       document.getElementById('edit-odd').value = b.odd;
 
-      const mercados = [
-        { val: 'Pontos', label: 'Pontos' },
-        { val: 'Rebotes', label: 'Rebotes' },
-        { val: 'Assistências', label: 'Assistências' },
-        { val: 'Cestas de 3', label: 'Cestas de 3' },
-        { val: 'PR (Pts+Reb)', label: 'Pts + Reb (PR)' },
-        { val: 'PA (Pts+Ast)', label: 'Pts + Ast (PA)' },
-        { val: 'RA (Reb+Ast)', label: 'Reb + Ast (RA)' },
-        { val: 'PRA (Pts+Reb+Ast)', label: 'PRA (Pts+Reb+Ast)' },
-        { val: 'Duplo-Duplo', label: 'Duplo-Duplo' }
-      ];
-
       document.getElementById('edit-container-selecoes').innerHTML = b.selecoes.map((sel, idx) => {
-        const opcoes = mercados.map(m =>
+        const opcoes = MERCADOS_OPCOES.map(m =>
           `<option value="${m.val}" ${sel.mercado === m.val ? 'selected' : ''}>${m.label}</option>`
         ).join('');
         return `
@@ -1846,7 +2011,11 @@
         const sel = b.selecoes[parseInt(row.dataset.idx, 10)];
         if (!sel) return;
         sel.mercado = row.querySelector('.edit-sel-mercado').value;
-        sel.meta = parseInt(row.querySelector('.edit-sel-meta').value, 10);
+        sel.meta = sel.mercado === 'Vitória do Time' ? 1 : parseInt(row.querySelector('.edit-sel-meta').value, 10);
+        if (ehMercadoDeTime(sel.mercado)) {
+          const calc = calcularMercadoDeTime(sel);
+          if (calc) sel.atual = calc.atual;
+        }
         sel.perdida = (sel.atual < sel.meta && sel.quarto === 'FIM');
       });
 
@@ -1858,7 +2027,7 @@
     }
 
     function formatarMoeda(valor) {
-      return valor.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+      return (Number(valor) || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
     }
 
     function mostrarToast(mensagem) {
