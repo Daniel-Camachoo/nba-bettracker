@@ -1302,6 +1302,21 @@
       return limpo;
     }
 
+    function ehConfrontoDeTimes(linha) {
+      const norm = normalizarTexto(linha);
+      const temSeparadorJogo = /\b(x|vs|@)\b/.test(norm) || /\s-\s/.test(norm);
+      if (!temSeparadorJogo) return false;
+
+      const timesEncontrados = TIMES_NBA_MAP.filter(time =>
+        time.termos.some(termo => {
+          if (termo.length <= 3) return new RegExp(`\\b${termo}\\b`, 'i').test(norm);
+          return norm.includes(termo);
+        })
+      );
+
+      return timesEncontrados.length >= 2;
+    }
+    
     function interpretarTextoBilheteOCR(texto) {
       const linhas = texto.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
       const textoNorm = normalizarTexto(texto);
@@ -1410,6 +1425,7 @@
 
         const jogoDetectado = extrairJogoDoTexto([linha, linhaSeguinte].join(' ')) || extrairJogoDoTexto(linha);
         if (jogoDetectado) jogoCorrente = jogoDetectado;
+        if (ehConfrontoDeTimes(linha)) return;
 
         const jogadorCatalogo = catalogoJogadores.find(item => {
           const nomeNorm = normalizarTexto(item.jogador);
