@@ -1,10 +1,12 @@
 {
   "builds": [
     { "src": "api/nba.py", "use": "@vercel/python" },
+    { "src": "api/ler_print.py", "use": "@vercel/python" },
     { "src": "index.html", "use": "@vercel/static" }
   ],
   "routes": [
     { "src": "/api/nba", "dest": "/api/nba.py" },
+    { "src": "/api/ler_print", "dest": "/api/ler_print.py" },
     { "src": "/(.*)", "dest": "/index.html" }
   ]
 }
