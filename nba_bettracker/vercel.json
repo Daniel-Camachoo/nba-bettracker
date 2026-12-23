@@ -1,12 +1,12 @@
 {
   "builds": [
-    { "src": "nba_bettracker/api/nba.py", "use": "@vercel/python" },
-    { "src": "nba_bettracker/api/ler_print.py", "use": "@vercel/python" },
-    { "src": "nba_bettracker/index.html", "use": "@vercel/static" }
+    { "src": "api/nba.py", "use": "@vercel/python" },
+    { "src": "api/ler_print.py", "use": "@vercel/python" },
+    { "src": "index.html", "use": "@vercel/static" }
   ],
   "routes": [
-    { "src": "/api/nba", "dest": "/nba_bettracker/api/nba.py" },
-    { "src": "/api/ler_print", "dest": "/nba_bettracker/api/ler_print.py" },
-    { "src": "/(.*)", "dest": "/nba_bettracker/index.html" }
+    { "src": "/api/nba", "dest": "/api/nba.py" },
+    { "src": "/api/ler_print", "dest": "/api/ler_print.py" },
+    { "src": "/(.*)", "dest": "/index.html" }
   ]
 }
