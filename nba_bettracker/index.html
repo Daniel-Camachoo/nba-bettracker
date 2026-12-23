@@ -44,7 +44,7 @@
 <body class="bg-slate-950 text-slate-100 min-h-screen font-sans antialiased selection:bg-emerald-500 selection:text-slate-950">
 
   <!-- =====================================================================
-  1. CABEÇALHO & RESUMO DA BANCA
+1. CABEÇALHO & RESUMO DA BANCA
   ====================================================================== -->
   <header class="border-b border-slate-800 bg-slate-900/90 backdrop-blur sticky top-0 z-30">
     <div class="max-w-6xl mx-auto px-4 py-3 sm:py-4">
@@ -105,7 +105,7 @@
   </header>
 
   <!-- =====================================================================
-  2. CONTEÚDO PRINCIPAL
+2. CONTEÚDO PRINCIPAL
   ====================================================================== -->
   <main class="max-w-6xl mx-auto px-3 sm:px-4 py-4 sm:py-6">
 
@@ -168,10 +168,28 @@
         <div class="lg:col-span-5 bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-5 space-y-4">
           <div class="flex items-center justify-between">
             <h2 class="text-sm sm:text-base font-bold text-white">📸 Leitor de Print</h2>
-            <span class="text-[11px] px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">Tesseract.js</span>
+            <span id="badge-modo-leitura" class="text-[11px] px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">IA (Gemini)</span>
           </div>
+
+          <!-- Seletor de Modo de Leitura -->
+          <div id="modoLeituraBox" class="bg-slate-950/80 border border-slate-800 rounded-xl p-3 space-y-2.5">
+            <div class="grid grid-cols-2 gap-2">
+              <label class="flex items-center gap-2 px-3 py-2 rounded-lg border border-slate-700 bg-slate-900/80 cursor-pointer text-xs">
+                <input type="radio" name="modoLeituraPrint" value="ia" checked class="accent-emerald-500" />
+                <span class="font-semibold text-white">IA (mais precisa)</span>
+              </label>
+              <label class="flex items-center gap-2 px-3 py-2 rounded-lg border border-slate-700 bg-slate-900/80 cursor-pointer text-xs">
+                <input type="radio" name="modoLeituraPrint" value="local" class="accent-emerald-500" />
+                <span class="font-semibold text-white">Leitor local</span>
+              </label>
+            </div>
+            <p id="avisoPrivacidadeLeitura" class="text-[11px] text-slate-400 leading-relaxed">
+              Lê seu print quase sem erro. Entretanto, a imagem pode ser usada para outros fins pelo Google. Caso não tenha informações pessoais (e-mail, CPF, saldo, nome), costuma ser tranquilo.
+            </p>
+          </div>
+
           <p class="text-xs text-slate-400 leading-relaxed">
-            Envie um print real do bilhete para ler o texto no navegador e preencher o formulário. Confira os campos ao lado antes de salvar.
+            Envie um print real do bilhete para preencher o formulário. Confira os campos ao lado antes de salvar.
           </p>
 
           <label class="block border-2 border-dashed border-slate-700 hover:border-emerald-500/60 rounded-xl p-5 sm:p-6 text-center cursor-pointer transition bg-slate-950/50">
@@ -186,7 +204,7 @@
           <div id="preview-print-box" class="hidden space-y-3">
             <img id="preview-print-img" src="" alt="Preview do bilhete" class="max-h-48 mx-auto rounded-lg border border-slate-700 object-contain" />
             <div>
-              <label class="block text-[11px] text-slate-400 mb-1">Texto extraído pelo OCR (referência)</label>
+              <label class="block text-[11px] text-slate-400 mb-1">Texto extraído / referência</label>
               <textarea id="texto-ocr-bruto" rows="6" readonly
                 class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2.5 text-[11px] font-mono text-slate-300 focus:outline-none"></textarea>
             </div>
@@ -385,11 +403,12 @@
   <div id="toast" class="fixed bottom-4 left-4 right-4 sm:left-auto sm:right-5 sm:bottom-5 z-50 hidden bg-slate-800 border border-emerald-500/50 text-white px-4 py-3 rounded-xl shadow-2xl text-xs sm:text-sm font-medium text-center sm:text-left"></div>
 
   <!-- =====================================================================
-  3. LÓGICA JAVASCRIPT
+3. LÓGICA JAVASCRIPT
   ====================================================================== -->
   <script>
     const STORAGE_KEY = 'nba_bettracker_v5';
     const BANCA_KEY = 'nba_bettracker_banca_inicial';
+    const CHAVE_MODO_LEITURA = 'nba_bettracker_modo_leitura_print';
     const QUARTOS = ['1º Q', '2º Q', '3º Q', '4º Q', 'OT', 'FIM'];
 
     const MERCADOS_OPCOES = [
@@ -639,6 +658,30 @@
       atualizarTextoCatalogo();
     }
 
+    async function carregarCatalogoRosterJSON() {
+      try {
+        const resp = await fetch(`./jogadores_nba.json?t=${Date.now()}`);
+        if (!resp.ok) return;
+        const lista = await resp.json();
+        if (!Array.isArray(lista)) return;
+
+        const mapa = new Map();
+        catalogoJogadores.forEach(item => {
+          mapa.set(normalizarTexto(item.jogador), { ...item });
+        });
+        lista.forEach(item => {
+          if (!item?.jogador) return;
+          mapa.set(normalizarTexto(item.jogador), {
+            jogador: item.jogador,
+            time: item.time || ''
+          });
+        });
+
+        catalogoJogadores = Array.from(mapa.values());
+        atualizarTextoCatalogo();
+      } catch (_) {}
+    }
+
     async function obterPayloadNBA() {
       try {
         const respApi = await fetch(`/api/nba?t=${Date.now()}`);
@@ -656,6 +699,52 @@
         jogosDoDiaCache = payload.jogos || [];
         renderizarJogosDoDia();
       } catch (_) {}
+    }
+
+    // Seletor de Modo de Leitura (IA vs Local)
+    function obterModoLeituraPrint() {
+      const marcado = document.querySelector('input[name="modoLeituraPrint"]:checked');
+      return marcado?.value === 'local' ? 'local' : 'ia';
+    }
+
+    function atualizarAvisoModoLeitura() {
+      const modo = obterModoLeituraPrint();
+      const aviso = document.getElementById('avisoPrivacidadeLeitura');
+      const badge = document.getElementById('badge-modo-leitura');
+
+      if (modo === 'local') {
+        if (aviso) {
+          aviso.textContent = 'Leitura feita só no seu aparelho, sem enviar a imagem. Pode precisar de ajuste manual em layouts diferentes.';
+        }
+        if (badge) {
+          badge.textContent = 'Tesseract.js';
+          badge.className = 'text-[11px] px-2 py-0.5 rounded bg-sky-500/15 text-sky-400 border border-sky-500/30';
+        }
+      } else {
+        if (aviso) {
+          aviso.textContent = 'Lê seu print quase sem erro. Entretanto, a imagem pode ser usada para outros fins pelo Google. Caso não tenha informações pessoais (e-mail, CPF, saldo, nome), costuma ser tranquilo.';
+        }
+        if (badge) {
+          badge.textContent = 'IA (Gemini)';
+          badge.className = 'text-[11px] px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-400 border border-emerald-500/30';
+        }
+      }
+    }
+
+    function inicializarSeletorModoLeitura() {
+      const salvo = localStorage.getItem(CHAVE_MODO_LEITURA);
+      const valorInicial = salvo === 'local' ? 'local' : 'ia';
+      const input = document.querySelector(`input[name="modoLeituraPrint"][value="${valorInicial}"]`);
+      if (input) input.checked = true;
+
+      atualizarAvisoModoLeitura();
+
+      document.querySelectorAll('input[name="modoLeituraPrint"]').forEach((radio) => {
+        radio.addEventListener('change', () => {
+          localStorage.setItem(CHAVE_MODO_LEITURA, obterModoLeituraPrint());
+          atualizarAvisoModoLeitura();
+        });
+      });
     }
 
     function normalizarQuartoNBA(quartoRaw, relogioRaw = '', detalheRaw = '') {
@@ -1124,7 +1213,7 @@
     }
 
     // ---------------------------------------------------------------------
-    // ABA 2: FORMULÁRIO & LEITOR OCR
+    // ABA 2: FORMULÁRIO & LEITOR OCR / IA
     // ---------------------------------------------------------------------
     function adicionarLinhaSelecao(jogador = '', jogo = '', mercado = 'Pontos', meta = '') {
       const container = document.getElementById('container-selecoes-form');
@@ -1237,45 +1326,92 @@
       });
     }
 
+    async function lerPrintComIA(file, imgBase64) {
+      const resp = await fetch('/api/ler_print', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          mimeType: file.type || 'image/png',
+          imageBase64: imgBase64
+        })
+      });
+
+      const dados = await resp.json().catch(() => ({}));
+      if (!resp.ok || !dados?.ok) {
+        const err = new Error(dados?.error || `HTTP ${resp.status}`);
+        err.status = resp.status;
+        throw err;
+      }
+      return dados;
+    }
+
+    async function rodarOCRLocal(imgOriginal, statusOcr) {
+      statusOcr.textContent = '✨ Preparando imagem e iniciando OCR local...';
+      const imgTratada = await preprocessarImagemOCR(imgOriginal);
+      const resultado = await Tesseract.recognize(imgTratada, 'por+eng', {
+        logger: m => {
+          if (m.status === 'recognizing text' && typeof m.progress === 'number') {
+            statusOcr.textContent = `🔍 Lendo print no aparelho... ${Math.round(m.progress * 100)}%`;
+          }
+        }
+      });
+
+      const textoBruto = (resultado.data && resultado.data.text) ? resultado.data.text.trim() : '';
+      document.getElementById('texto-ocr-bruto').value = textoBruto;
+
+      if (!textoBruto) {
+        statusOcr.textContent = '⚠️ Não foi possível ler texto nítido na imagem. Preencha manualmente ao lado.';
+        return;
+      }
+
+      const extraido = interpretarTextoBilheteOCR(textoBruto);
+      aplicarDadosOCRNoFormulario(extraido);
+      statusOcr.textContent = `✓ OCR local concluído (${extraido.selecoes.length} seleção(ões) detectada(s)). Confira antes de salvar.`;
+      mostrarToast('📸 Print lido no aparelho! Confira os campos antes de salvar.');
+    }
+
     async function processarUploadPrint(event) {
       const file = event.target.files[0];
       if (!file) return;
+
+      const modo = obterModoLeituraPrint();
       const reader = new FileReader();
+
       reader.onload = async function(e) {
         const imgOriginal = e.target.result;
         document.getElementById('preview-print-img').src = imgOriginal;
         document.getElementById('preview-print-box').classList.remove('hidden');
 
         const statusOcr = document.getElementById('status-ocr');
-        statusOcr.textContent = '✨ Preparando imagem e iniciando OCR...';
         statusOcr.classList.remove('hidden');
 
-        try {
-          const imgTratada = await preprocessarImagemOCR(imgOriginal);
-          const resultado = await Tesseract.recognize(imgTratada, 'por+eng', {
-            logger: m => {
-              if (m.status === 'recognizing text' && typeof m.progress === 'number') {
-                statusOcr.textContent = `🔍 Lendo print... ${Math.round(m.progress * 100)}%`;
-              }
-            }
-          });
-
-          const textoBruto = (resultado.data && resultado.data.text) ? resultado.data.text.trim() : '';
-          document.getElementById('texto-ocr-bruto').value = textoBruto;
-
-          if (!textoBruto) {
-            statusOcr.textContent = '⚠️ Não foi possível ler texto nítido na imagem. Preencha manualmente ao lado.';
+        if (modo === 'ia') {
+          statusOcr.textContent = '🤖 Lendo print com IA...';
+          try {
+            const viaIA = await lerPrintComIA(file, imgOriginal);
+            document.getElementById('texto-ocr-bruto').value = JSON.stringify(viaIA, null, 2);
+            aplicarDadosOCRNoFormulario({
+              casa: viaIA.casa || '',
+              valor: viaIA.valor ?? '',
+              odd: viaIA.odd ?? '',
+              selecoes: Array.isArray(viaIA.selecoes) ? viaIA.selecoes : []
+            });
+            statusOcr.textContent = `✓ IA concluiu (${(viaIA.selecoes || []).length} seleção(ões)). Confira antes de salvar.`;
+            mostrarToast('🤖 Print lido pela IA! Confira os campos antes de salvar.');
             return;
+          } catch (err) {
+            console.warn('Fallback para Tesseract.js:', err?.message || err);
+            statusOcr.textContent = '⚠️ IA indisponível no momento; usando leitor local...';
           }
+        }
 
-          const extraido = interpretarTextoBilheteOCR(textoBruto);
-          aplicarDadosOCRNoFormulario(extraido);
-          statusOcr.textContent = `✓ OCR concluído (${extraido.selecoes.length} seleção(ões) detectada(s)). Confira antes de salvar.`;
-          mostrarToast('📸 Print lido! Confira os campos antes de salvar.');
+        try {
+          await rodarOCRLocal(imgOriginal, statusOcr);
         } catch (err) {
-          statusOcr.textContent = '⚠️ Falha ao rodar OCR no navegador. Preencha manualmente ao lado.';
+          statusOcr.textContent = '⚠️ Falha ao ler o print. Preencha manualmente ao lado.';
         }
       };
+
       reader.readAsDataURL(file);
     }
 
@@ -1385,24 +1521,21 @@
         })
       );
 
-      // 1) Linha com confronto (ex: "Boston Celtics x Detroit Pistons")
       const temSeparadorJogo = /\b(x|vs|@)\b/.test(norm) || /\s-\s/.test(norm);
       if (temSeparadorJogo && timesEncontrados.length >= 2) return true;
 
-      // 2) Linha que é só o nome de um time (ex: "Boston Celtics" ou "Detroit Pistons")
       if (timesEncontrados.length === 1) {
         const semNomeTime = timesEncontrados[0].termos.reduce(
           (acc, termo) => acc.replace(new RegExp(`\\b${termo}\\b`, 'gi'), ''),
           norm
         ).replace(/[^a-z]/g, '');
 
-        // Se não sobrar quase nenhum texto além do nome do time, pula
         if (semNomeTime.length <= 2) return true;
       }
 
       return false;
     }
-    
+
     function interpretarTextoBilheteOCR(texto) {
       const linhas = texto.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
       const textoNorm = normalizarTexto(texto);
@@ -1451,7 +1584,6 @@
       else if (matchValorBRL) valor = parseFloat(matchValorBRL[1].replace(',', '.'));
       else if (matchValorRS) valor = parseFloat(matchValorRS[1].replace(',', '.'));
 
-      // Correção da Odd: ignora retorno/ganho potencial, BRL e prioriza odd ativa (evita 75,00 ou odd riscada)
       let odd = '';
       const linhasSemRetorno = linhas.filter(l => {
         const n = normalizarTexto(l);
@@ -1460,7 +1592,7 @@
 
       const matchOddTotal = textoNorm.match(/(?:cotacoes\s+totais|odd\s+total)\s*[:\-]?\s*(\d+[.,]\d{1,2})/i);
       const matchOddSeta = texto.match(/[>»›]\s*(\d+[.,]\d{1,2})/);
-      const matchOddLabel = textoNorm.match(/(?:odd|cotacao|@)\s*[:\-]?\s*(\d+[.,]\d{1,2})/i);
+      const matchOddLabel = texto.match(/(?:odd|cotacao|@)\s*[:\-]?\s*(\d+[.,]\d{1,2})/i);
 
       if (matchOddTotal) {
         odd = parseFloat(matchOddTotal[1].replace(',', '.'));
@@ -1643,6 +1775,7 @@
       document.getElementById('status-ocr').classList.add('hidden');
       document.getElementById('container-selecoes-form').innerHTML = '';
       adicionarLinhaSelecao();
+      inicializarSeletorModoLeitura();
 
       atualizarTudo();
       mudarAba('apostas');
@@ -2149,7 +2282,9 @@
     window.addEventListener('DOMContentLoaded', () => {
       carregarDados();
       atualizarTextoCatalogo();
+      carregarCatalogoRosterJSON();
       carregarCatalogoInicialJSON();
+      inicializarSeletorModoLeitura();
       adicionarLinhaSelecao();
       atualizarTudo();
 
