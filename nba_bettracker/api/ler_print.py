@@ -2,11 +2,25 @@ import json
 import math
 import os
 import re
+import time
 import urllib.error
 import urllib.request
 from http.server import BaseHTTPRequestHandler
 
-GEMINI_MODEL = os.environ.get("GEMINI_VISION_MODEL", "gemini-3.5-flash-lite")
+PRIMARY_MODEL = os.environ.get("GEMINI_VISION_MODEL", "gemini-3.5-flash-lite").strip()
+
+MODEL_CANDIDATES = []
+for _modelo in (
+    PRIMARY_MODEL,
+    "gemini-3.5-flash-lite",
+    "gemini-2.5-flash-lite",
+    "gemini-2.5-flash",
+):
+    if _modelo and _modelo not in MODEL_CANDIDATES:
+        MODEL_CANDIDATES.append(_modelo)
+
+RETRYABLE_STATUS = {429, 500, 502, 503, 504}
+MAX_RETRIES_PER_MODEL = 2
 
 SIGLAS_TIMES = {
     "ATLANTA HAWKS": "ATL",
@@ -154,7 +168,7 @@ def _normalizar_meta(meta_raw) -> str:
         return num_str
 
 
-def _normalizar_payload(raw: dict) -> dict:
+def _normalizar_payload(raw: dict, modelo_usado: str) -> dict:
     selecoes_out = []
     for item in raw.get("selecoes") or []:
         if not isinstance(item, dict):
@@ -180,6 +194,7 @@ def _normalizar_payload(raw: dict) -> dict:
     return {
         "ok": True,
         "provider": "gemini",
+        "model": modelo_usado,
         "casa": str(raw.get("casa") or "").strip(),
         "valor": _normalizar_numero_str(raw.get("valor")),
         "odd": _normalizar_numero_str(raw.get("odd")),
@@ -204,6 +219,55 @@ def _extrair_imagem_e_mime(mime_type: str, image_base64: str) -> tuple[str, str]
         mime_limpo = "image/jpeg"
 
     return mime_limpo, dados
+
+
+def _chamar_gemini_com_retry(api_key: str, modelo: str, payload_bytes: bytes):
+    url = (
+        f"https://generativelanguage.googleapis.com/v1beta/models/"
+        f"{modelo}:generateContent?key={api_key}"
+    )
+
+    ultimo_erro = None
+    for tentativa in range(MAX_RETRIES_PER_MODEL + 1):
+        req = urllib.request.Request(
+            url,
+            data=payload_bytes,
+            headers={"Content-Type": "application/json"},
+            method="POST",
+        )
+        try:
+            with urllib.request.urlopen(req, timeout=22) as resp:
+                return json.loads(resp.read().decode("utf-8")), None
+        except urllib.error.HTTPError as e:
+            status = e.code
+            raw_err = ""
+            try:
+                raw_err = e.read().decode("utf-8", errors="replace")[:500]
+            except Exception:
+                raw_err = ""
+            ultimo_erro = {
+                "status": status,
+                "model": modelo,
+                "detail": raw_err,
+                "retryable": status in RETRYABLE_STATUS,
+            }
+            if status in RETRYABLE_STATUS and tentativa < MAX_RETRIES_PER_MODEL:
+                time.sleep(0.8 * (tentativa + 1))
+                continue
+            return None, ultimo_erro
+        except Exception as e:
+            ultimo_erro = {
+                "status": 502,
+                "model": modelo,
+                "detail": str(e),
+                "retryable": True,
+            }
+            if tentativa < MAX_RETRIES_PER_MODEL:
+                time.sleep(0.8 * (tentativa + 1))
+                continue
+            return None, ultimo_erro
+
+    return None, ultimo_erro
 
 
 class handler(BaseHTTPRequestHandler):
@@ -271,11 +335,6 @@ class handler(BaseHTTPRequestHandler):
             })
             return
 
-        url = (
-            f"https://generativelanguage.googleapis.com/v1beta/models/"
-            f"{GEMINI_MODEL}:generateContent?key={api_key}"
-        )
-
         payload = {
             "system_instruction": {"parts": [{"text": SYSTEM_PROMPT}]},
             "contents": [
@@ -291,56 +350,48 @@ class handler(BaseHTTPRequestHandler):
                 "responseMimeType": "application/json",
             },
         }
+        payload_bytes = json.dumps(payload).encode("utf-8")
 
-        req = urllib.request.Request(
-            url,
-            data=json.dumps(payload).encode("utf-8"),
-            headers={"Content-Type": "application/json"},
-            method="POST",
-        )
+        tentativas_falhas = []
+        for modelo in MODEL_CANDIDATES:
+            data, erro = _chamar_gemini_com_retry(api_key, modelo, payload_bytes)
+            if erro is not None:
+                tentativas_falhas.append(erro)
+                if erro.get("status") in {400, 401, 403}:
+                    break
+                continue
 
-        try:
-            with urllib.request.urlopen(req, timeout=25) as resp:
-                data = json.loads(resp.read().decode("utf-8"))
-        except urllib.error.HTTPError as e:
-            status = e.code
-            raw_err = ""
+            texto_resposta = ""
             try:
-                raw_err = e.read().decode("utf-8", errors="replace")[:500]
-            except Exception:
-                raw_err = ""
-            msg = "Limite de requisições da Gemini API atingido." if status == 429 else "Falha na API do Gemini."
-            self._send_json(status, {
-                "ok": False,
-                "provider": "gemini",
-                "fallback_local": True,
-                "error": msg,
-                "upstream_status": status,
-                "upstream_model": GEMINI_MODEL,
-                "upstream_detail": raw_err,
-            })
-            return
-        except Exception as e:
-            self._send_json(502, {
-                "ok": False,
-                "provider": "gemini",
-                "fallback_local": True,
-                "error": f"Erro ao consultar Gemini: {e}",
-            })
-            return
+                candidates = data.get("candidates") or []
+                parts = ((candidates[0].get("content") or {}).get("parts") or []) if candidates else []
+                texto_resposta = "".join(p.get("text", "") for p in parts if isinstance(p, dict))
+                parsed = _extrair_json(texto_resposta)
+                self._send_json(200, _normalizar_payload(parsed, modelo))
+                return
+            except Exception as e:
+                tentativas_falhas.append({
+                    "status": 500,
+                    "model": modelo,
+                    "detail": f"Parse error: {e} | raw: {(texto_resposta or '')[:300]}",
+                    "retryable": True,
+                })
+                continue
 
-        texto_resposta = ""
-        try:
-            candidates = data.get("candidates") or []
-            parts = ((candidates[0].get("content") or {}).get("parts") or []) if candidates else []
-            texto_resposta = "".join(p.get("text", "") for p in parts if isinstance(p, dict))
-            parsed = _extrair_json(texto_resposta)
-            self._send_json(200, _normalizar_payload(parsed))
-        except Exception as e:
-            self._send_json(500, {
-                "ok": False,
-                "provider": "gemini",
-                "fallback_local": True,
-                "error": f"Falha ao interpretar JSON do Gemini: {e}",
-                "raw_text": (texto_resposta or "")[:400],
-            })
+        ultimo = tentativas_falhas[-1] if tentativas_falhas else {"status": 502, "model": PRIMARY_MODEL, "detail": ""}
+        status_final = int(ultimo.get("status") or 502)
+        msg = (
+            "Limite de requisições da Gemini API atingido."
+            if status_final == 429
+            else "Falha na API do Gemini."
+        )
+        self._send_json(status_final, {
+            "ok": False,
+            "provider": "gemini",
+            "fallback_local": True,
+            "error": msg,
+            "upstream_status": status_final,
+            "upstream_model": ultimo.get("model", PRIMARY_MODEL),
+            "upstream_detail": ultimo.get("detail", ""),
+            "attempts": tentativas_falhas,
+        })
