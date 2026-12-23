@@ -1,0 +1,276 @@
+import json
+import os
+import re
+import urllib.error
+import urllib.request
+from http.server import BaseHTTPRequestHandler
+
+GEMINI_MODEL = os.environ.get("GEMINI_VISION_MODEL", "gemini-2.5-flash")
+
+MERCADOS_VALIDOS = {
+    "pontos": "Pontos",
+    "rebotes": "Rebotes",
+    "assistencias": "Assistências",
+    "assistências": "Assistências",
+    "cestas de 3": "Cestas de 3",
+    "3pt": "Cestas de 3",
+    "pr (pts+reb)": "PR (Pts+Reb)",
+    "pr": "PR (Pts+Reb)",
+    "pts+reb": "PR (Pts+Reb)",
+    "pa (pts+ast)": "PA (Pts+Ast)",
+    "pa": "PA (Pts+Ast)",
+    "pts+ast": "PA (Pts+Ast)",
+    "ra (reb+ast)": "RA (Reb+Ast)",
+    "ra": "RA (Reb+Ast)",
+    "reb+ast": "RA (Reb+Ast)",
+    "pra (pts+reb+ast)": "PRA (Pts+Reb+Ast)",
+    "pra": "PRA (Pts+Reb+Ast)",
+    "pts+reb+ast": "PRA (Pts+Reb+Ast)",
+    "duplo-duplo": "Duplo-Duplo",
+    "duplo duplo": "Duplo-Duplo",
+    "vitória do time": "Vitória do Time",
+    "vitoria do time": "Vitória do Time",
+    "total pontos time": "Total Pontos Time",
+    "total de pontos do time": "Total Pontos Time",
+    "total pontos jogo": "Total Pontos Jogo",
+    "total de pontos no jogo": "Total Pontos Jogo",
+}
+
+SYSTEM_PROMPT = """Você extrai dados de bilhetes de apostas de basquete/NBA a partir de um print.
+Responda APENAS com um JSON válido, sem markdown e sem texto extra, neste formato:
+{
+  "casa": "string",
+  "valor": "string (ex: 50.00)",
+  "odd": "string (ex: 1.50)",
+  "selecoes": [
+    {
+      "jogador": "string (nome do atleta ou sigla do time em mercados de time, ex: BOS)",
+      "jogo": "string (ex: BOS x DET)",
+      "mercado": "Pontos | Rebotes | Assistências | Cestas de 3 | PR (Pts+Reb) | PA (Pts+Ast) | RA (Reb+Ast) | PRA (Pts+Reb+Ast) | Duplo-Duplo | Vitória do Time | Total Pontos Time | Total Pontos Jogo",
+      "meta": "string (ex: 25, 2, 1)"
+    }
+  ]
+}
+Regras:
+- Ignore linhas de confronto (ex: Boston Celtics x Detroit Pistons) e nomes soltos de times quando forem apenas o cabeçalho do jogo.
+- Para odd alterada (ex: 1,10 > 1,50), use a odd final (1.50).
+- Para linhas tipo 'mais 1,5' ou 'over 1.5', use a meta numérica visível ou arredondada conforme o bilhete.
+- Para Vitória do Time, use meta '1'. Para Duplo-Duplo, use meta '2'.
+- Não invente dados ausentes; use string vazia '' quando não houver certeza.
+"""
+
+
+def _extrair_json(texto: str) -> dict:
+    limpo = (texto or "").strip()
+    limpo = re.sub(r"^```(?:json)?\s*", "", limpo, flags=re.IGNORECASE)
+    limpo = re.sub(r"\s*```$", "", limpo)
+    try:
+        return json.loads(limpo)
+    except json.JSONDecodeError:
+        match = re.search(r"\{[\s\S]*\}", limpo)
+        if not match:
+            raise ValueError("Resposta do modelo não contém JSON válido.")
+        return json.loads(match.group(0))
+
+
+def _normalizar_mercado(mercado_raw: str) -> str:
+    chave = re.sub(r"\s+", " ", str(mercado_raw or "").strip().lower())
+    return MERCADOS_VALIDOS.get(chave, str(mercado_raw or "Pontos").strip() or "Pontos")
+
+
+def _normalizar_numero_str(valor_raw) -> str:
+    if valor_raw is None:
+        return ""
+    texto = str(valor_raw).strip()
+    if not texto:
+        return ""
+    texto = re.sub(r"[^\d,.]", "", texto)
+    if "," in texto and "." in texto:
+        texto = texto.replace(".", "").replace(",", ".")
+    else:
+        texto = texto.replace(",", ".")
+    return texto
+
+
+def _normalizar_payload(raw: dict) -> dict:
+    selecoes_out = []
+    for item in raw.get("selecoes") or []:
+        if not isinstance(item, dict):
+            continue
+        jogador = str(item.get("jogador") or "").strip()
+        jogo = re.sub(r"\s+", " ", str(item.get("jogo") or "").strip().upper())
+        mercado = _normalizar_mercado(item.get("mercado"))
+        meta = _normalizar_numero_str(item.get("meta"))
+
+        if mercado == "Vitória do Time" and not meta:
+            meta = "1"
+        elif mercado == "Duplo-Duplo" and not meta:
+            meta = "2"
+
+        if jogador or mercado:
+            selecoes_out.append({
+                "jogador": jogador,
+                "jogo": jogo,
+                "mercado": mercado,
+                "meta": meta,
+            })
+
+    return {
+        "ok": True,
+        "provider": "gemini",
+        "casa": str(raw.get("casa") or "").strip(),
+        "valor": _normalizar_numero_str(raw.get("valor")),
+        "odd": _normalizar_numero_str(raw.get("odd")),
+        "selecoes": selecoes_out,
+    }
+
+
+def _extrair_imagem_e_mime(mime_type: str, image_base64: str) -> tuple[str, str]:
+    mime_limpo = (mime_type or "image/png").strip().lower()
+    dados = (image_base64 or "").strip()
+
+    if dados.startswith("data:"):
+        cabecalho, _, corpo = dados.partition(",")
+        match_mime = re.match(r"^data:([a-z0-9.+-]+/[a-z0-9.+-]+);base64", cabecalho, flags=re.IGNORECASE)
+        if match_mime:
+            mime_limpo = match_mime.group(1).lower()
+        dados = corpo.strip()
+
+    if mime_limpo not in {"image/png", "image/jpeg", "image/jpg", "image/webp"}:
+        mime_limpo = "image/png"
+    elif mime_limpo == "image/jpg":
+        mime_limpo = "image/jpeg"
+
+    return mime_limpo, dados
+
+
+class handler(BaseHTTPRequestHandler):
+    def _send_json(self, status: int, data: dict):
+        body = json.dumps(data, ensure_ascii=False).encode("utf-8")
+        self.send_response(status)
+        self.send_header("Content-Type", "application/json; charset=utf-8")
+        self.send_header("Cache-Control", "no-store")
+        self.send_header("Access-Control-Allow-Origin", "*")
+        self.send_header("Access-Control-Allow-Methods", "POST, OPTIONS")
+        self.send_header("Access-Control-Allow-Headers", "Content-Type")
+        self.send_header("Content-Length", str(len(body)))
+        self.end_headers()
+        self.wfile.write(body)
+
+    def do_OPTIONS(self):
+        self._send_json(204, {"ok": True})
+
+    def do_POST(self):
+        api_key = os.environ.get("GEMINI_API_KEY", "").strip()
+        if not api_key:
+            self._send_json(503, {
+                "ok": False,
+                "provider": "gemini",
+                "fallback_local": True,
+                "error": "GEMINI_API_KEY não configurada.",
+            })
+            return
+
+        try:
+            content_length = int(self.headers.get("Content-Length", "0") or "0")
+        except ValueError:
+            content_length = 0
+
+        if content_length <= 0 or content_length > 8 * 1024 * 1024:
+            self._send_json(400, {
+                "ok": False,
+                "provider": "gemini",
+                "fallback_local": True,
+                "error": "Payload inválido ou grande demais.",
+            })
+            return
+
+        try:
+            body = json.loads(self.rfile.read(content_length).decode("utf-8"))
+        except Exception:
+            self._send_json(400, {
+                "ok": False,
+                "provider": "gemini",
+                "fallback_local": True,
+                "error": "JSON inválido no corpo da requisição.",
+            })
+            return
+
+        mime_type, image_base64 = _extrair_imagem_e_mime(
+            body.get("mimeType"),
+            body.get("imageBase64"),
+        )
+        if not image_base64:
+            self._send_json(400, {
+                "ok": False,
+                "provider": "gemini",
+                "fallback_local": True,
+                "error": "imageBase64 é obrigatório.",
+            })
+            return
+
+        url = (
+            f"https://generativelanguage.googleapis.com/v1beta/models/"
+            f"{GEMINI_MODEL}:generateContent?key={api_key}"
+        )
+
+        payload = {
+            "system_instruction": {"parts": [{"text": SYSTEM_PROMPT}]},
+            "contents": [
+                {
+                    "parts": [
+                        {"text": "Extraia os dados deste bilhete de apostas no JSON especificado."},
+                        {"inline_data": {"mime_type": mime_type, "data": image_base64}},
+                    ]
+                }
+            ],
+            "generationConfig": {
+                "temperature": 0.1,
+                "responseMimeType": "application/json",
+            },
+        }
+
+        req = urllib.request.Request(
+            url,
+            data=json.dumps(payload).encode("utf-8"),
+            headers={"Content-Type": "application/json"},
+            method="POST",
+        )
+
+        try:
+            with urllib.request.urlopen(req, timeout=25) as resp:
+                data = json.loads(resp.read().decode("utf-8"))
+        except urllib.error.HTTPError as e:
+            status = e.code
+            msg = "Falha na API do Gemini."
+            if status == 429:
+                msg = "Limite de requisições da Gemini API atingido."
+            self._send_json(status, {
+                "ok": False,
+                "provider": "gemini",
+                "fallback_local": True,
+                "error": msg,
+            })
+            return
+        except Exception as e:
+            self._send_json(502, {
+                "ok": False,
+                "provider": "gemini",
+                "fallback_local": True,
+                "error": f"Erro ao consultar Gemini: {e}",
+            })
+            return
+
+        try:
+            candidates = data.get("candidates") or []
+            parts = ((candidates[0].get("content") or {}).get("parts") or []) if candidates else []
+            texto_resposta = "".join(p.get("text", "") for p in parts if isinstance(p, dict))
+            parsed = _extrair_json(texto_resposta)
+            self._send_json(200, _normalizar_payload(parsed))
+        except Exception as e:
+            self._send_json(500, {
+                "ok": False,
+                "provider": "gemini",
+                "fallback_local": True,
+                "error": f"Falha ao interpretar JSON do Gemini: {e}",
+            })
