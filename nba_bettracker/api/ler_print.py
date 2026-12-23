@@ -139,7 +139,16 @@ def _normalizar_numero_str(valor_raw) -> str:
     else:
         texto = texto.replace(",", ".")
     return texto
-
+    
+def _normalizar_meta(meta_raw) -> str:
+    num_str = _normalizar_numero_str(meta_raw)
+    if not num_str:
+        return ""
+    try:
+        valor = float(num_str)
+        return str(math.ceil(valor))
+    except ValueError:
+        return num_str
 
 def _normalizar_payload(raw: dict) -> dict:
     selecoes_out = []
@@ -149,7 +158,7 @@ def _normalizar_payload(raw: dict) -> dict:
         jogador = str(item.get("jogador") or "").strip()
         jogo = _normalizar_jogo(item.get("jogo"))
         mercado = _normalizar_mercado(item.get("mercado"))
-        meta = _normalizar_numero_str(item.get("meta"))
+        meta = _normalizar_meta(item.get("meta"))
 
         if mercado == "Vitória do Time" and not meta:
             meta = "1"
