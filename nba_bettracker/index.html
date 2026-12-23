@@ -676,29 +676,6 @@
       atualizarTextoCatalogo();
     }
 
-    async function carregarCatalogoRosterJSON() {
-      try {
-        const resp = await fetch(`./jogadores_nba.json?t=${Date.now()}`);
-        if (!resp.ok) return;
-        const lista = await resp.json();
-        if (!Array.isArray(lista)) return;
-
-        const mapa = new Map();
-        catalogoJogadores.forEach(item => {
-          mapa.set(normalizarTexto(item.jogador), { ...item });
-        });
-        lista.forEach(item => {
-          if (!item?.jogador) return;
-          mapa.set(normalizarTexto(item.jogador), {
-            jogador: item.jogador,
-            time: item.time || ''
-          });
-        });
-
-        catalogoJogadores = Array.from(mapa.values());
-        atualizarTextoCatalogo();
-      } catch (_) {}
-    }
 
     async function obterPayloadNBA() {
       try {
@@ -2300,7 +2277,6 @@
     window.addEventListener('DOMContentLoaded', () => {
       carregarDados();
       atualizarTextoCatalogo();
-      carregarCatalogoRosterJSON();
       carregarCatalogoInicialJSON();
       inicializarSeletorModoLeitura();
       adicionarLinhaSelecao();
