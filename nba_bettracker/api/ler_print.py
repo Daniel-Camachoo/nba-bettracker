@@ -7,6 +7,40 @@ from http.server import BaseHTTPRequestHandler
 
 GEMINI_MODEL = os.environ.get("GEMINI_VISION_MODEL", "gemini-3.5-flash-lite")
 
+SIGLAS_TIMES = {
+    "ATLANTA HAWKS": "ATL",
+    "BOSTON CELTICS": "BOS",
+    "BROOKLYN NETS": "BKN",
+    "CHARLOTTE HORNETS": "CHA",
+    "CHICAGO BULLS": "CHI",
+    "CLEVELAND CAVALIERS": "CLE",
+    "DALLAS MAVERICKS": "DAL",
+    "DENVER NUGGETS": "DEN",
+    "DETROIT PISTONS": "DET",
+    "GOLDEN STATE WARRIORS": "GSW",
+    "HOUSTON ROCKETS": "HOU",
+    "INDIANA PACERS": "IND",
+    "LA CLIPPERS": "LAC",
+    "LOS ANGELES CLIPPERS": "LAC",
+    "LOS ANGELES LAKERS": "LAL",
+    "MEMPHIS GRIZZLIES": "MEM",
+    "MIAMI HEAT": "MIA",
+    "MILWAUKEE BUCKS": "MIL",
+    "MINNESOTA TIMBERWOLVES": "MIN",
+    "NEW ORLEANS PELICANS": "NOP",
+    "NEW YORK KNICKS": "NYK",
+    "OKLAHOMA CITY THUNDER": "OKC",
+    "ORLANDO MAGIC": "ORL",
+    "PHILADELPHIA 76ERS": "PHI",
+    "PHOENIX SUNS": "PHX",
+    "PORTLAND TRAIL BLAZERS": "POR",
+    "SACRAMENTO KINGS": "SAC",
+    "SAN ANTONIO SPURS": "SAS",
+    "TORONTO RAPTORS": "TOR",
+    "UTAH JAZZ": "UTA",
+    "WASHINGTON WIZARDS": "WAS",
+}
+
 MERCADOS_VALIDOS = {
     "pontos": "Pontos",
     "rebotes": "Rebotes",
@@ -45,7 +79,7 @@ Responda APENAS com um JSON válido, sem markdown e sem texto extra, neste forma
   "selecoes": [
     {
       "jogador": "string (nome do atleta ou sigla do time em mercados de time, ex: BOS)",
-      "jogo": "string (ex: BOS x DET)",
+      "jogo": "string (APENAS siglas de 3 letras, ex: CHA x OKC, BOS x DET)",
       "mercado": "Pontos | Rebotes | Assistências | Cestas de 3 | PR (Pts+Reb) | PA (Pts+Ast) | RA (Reb+Ast) | PRA (Pts+Reb+Ast) | Duplo-Duplo | Vitória do Time | Total Pontos Time | Total Pontos Jogo",
       "meta": "string (ex: 25, 2, 1)"
     }
@@ -53,6 +87,7 @@ Responda APENAS com um JSON válido, sem markdown e sem texto extra, neste forma
 }
 Regras:
 - Ignore linhas de confronto (ex: Boston Celtics x Detroit Pistons) e nomes soltos de times quando forem apenas o cabeçalho do jogo.
+- No campo "jogo", use SEMPRE abreviações de 3 letras separadas por ' x ' (ex: CHA x OKC).
 - Para odd alterada (ex: 1,10 > 1,50), use a odd final (1.50).
 - Para linhas tipo 'mais 1,5' ou 'over 1.5', use a meta numérica visível ou arredondada conforme o bilhete.
 - Para Vitória do Time, use meta '1'. Para Duplo-Duplo, use meta '2'.
@@ -78,6 +113,20 @@ def _normalizar_mercado(mercado_raw: str) -> str:
     return MERCADOS_VALIDOS.get(chave, str(mercado_raw or "Pontos").strip() or "Pontos")
 
 
+def _normalizar_jogo(jogo_raw: str) -> str:
+    texto = re.sub(r"\s+", " ", str(jogo_raw or "").strip().upper())
+    if not texto:
+        return ""
+    partes = re.split(r"\s*(?:X|VS|@|-|–|—)\s*", texto)
+    if len(partes) == 2:
+        esq_raw = partes[0].strip()
+        dir_raw = partes[1].strip()
+        esq = SIGLAS_TIMES.get(esq_raw, esq_raw if len(esq_raw) == 3 and esq_raw.isalpha() else esq_raw[:3])
+        dir_ = SIGLAS_TIMES.get(dir_raw, dir_raw if len(dir_raw) == 3 and dir_raw.isalpha() else dir_raw[:3])
+        return f"{esq} x {dir_}"
+    return SIGLAS_TIMES.get(texto, texto[:3] if len(texto) > 3 else texto)
+
+
 def _normalizar_numero_str(valor_raw) -> str:
     if valor_raw is None:
         return ""
@@ -98,7 +147,7 @@ def _normalizar_payload(raw: dict) -> dict:
         if not isinstance(item, dict):
             continue
         jogador = str(item.get("jogador") or "").strip()
-        jogo = re.sub(r"\s+", " ", str(item.get("jogo") or "").strip().upper())
+        jogo = _normalizar_jogo(item.get("jogo"))
         mercado = _normalizar_mercado(item.get("mercado"))
         meta = _normalizar_numero_str(item.get("meta"))
 
@@ -242,20 +291,12 @@ class handler(BaseHTTPRequestHandler):
                 data = json.loads(resp.read().decode("utf-8"))
         except urllib.error.HTTPError as e:
             status = e.code
-            raw_err = ""
-            try:
-                raw_err = e.read().decode("utf-8", errors="replace")[:500]
-            except Exception:
-                raw_err = ""
             msg = "Limite de requisições da Gemini API atingido." if status == 429 else "Falha na API do Gemini."
             self._send_json(status, {
                 "ok": False,
                 "provider": "gemini",
                 "fallback_local": True,
                 "error": msg,
-                "upstream_status": status,
-                "upstream_model": GEMINI_MODEL,
-                "upstream_detail": raw_err,
             })
             return
         except Exception as e:
