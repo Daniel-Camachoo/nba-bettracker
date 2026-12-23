@@ -28,14 +28,13 @@ def buscar_elenco(team_id, tricode):
         return em_cache[1]
 
     try:
-        resp = requests.get(URL_ROSTER.format(team_id=team_id), headers=HEADERS, timeout=6)
+        resp = requests.get(URL_ROSTER.format(team_id=team_id), headers=HEADERS, timeout=5)
         if resp.status_code != 200:
             return []
         atletas = resp.json().get("athletes", []) or []
     except Exception:
         return []
 
-    # Em basquete a lista costuma ser plana; se vier agrupada (itens dentro de "items"), tratamos tambem.
     planos = []
     for item in atletas:
         if isinstance(item, dict) and isinstance(item.get("items"), list):
@@ -70,6 +69,101 @@ def coletar_catalogo(times_pre):
         for item in lista:
             catalogo[item["jogador"]] = item
     return list(catalogo.values())
+
+
+def _buscar_boxscore_evento(meta):
+    """Busca e extrai jogadores do summary de um unico evento. Nunca levanta erro."""
+    event_id = meta["event_id"]
+    state = meta["state"]
+    status_jogo = meta["status_jogo"]
+    status_detalhe = meta["status_detalhe"]
+    quarto = meta["quarto"]
+    relogio_limpo = meta["relogio_limpo"]
+    time_casa = meta["time_casa"]
+    placar_casa = meta["placar_casa"]
+    time_fora = meta["time_fora"]
+    placar_fora = meta["placar_fora"]
+
+    jogadores = {}
+    try:
+        bs_resp = requests.get(URL_SUMMARY.format(event_id=event_id), headers=HEADERS, timeout=5)
+        if bs_resp.status_code != 200:
+            return jogadores
+        boxscore = bs_resp.json().get("boxscore", {})
+
+        for team_block in boxscore.get("players", []):
+            tricode = team_block.get("team", {}).get("abbreviation", "")
+            statistics_list = team_block.get("statistics", [])
+            if not statistics_list:
+                continue
+
+            stats_obj = statistics_list[0]
+            labels = stats_obj.get("labels", [])
+            idx_min = labels.index("MIN") if "MIN" in labels else -1
+            idx_pts = labels.index("PTS") if "PTS" in labels else -1
+            idx_reb = labels.index("REB") if "REB" in labels else -1
+            idx_ast = labels.index("AST") if "AST" in labels else -1
+            idx_3pt = labels.index("3PT") if "3PT" in labels else -1
+
+            for ath in stats_obj.get("athletes", []):
+                nome = ath.get("athlete", {}).get("displayName", "").strip()
+                if not nome:
+                    continue
+                vals = ath.get("stats", [])
+                if not vals or ath.get("didNotPlay"):
+                    continue
+
+                def pegar_int(idx):
+                    if idx < 0 or idx >= len(vals):
+                        return 0
+                    try:
+                        return int(str(vals[idx]).split("-")[0])
+                    except ValueError:
+                        return 0
+
+                minutos = str(vals[idx_min]).strip() if 0 <= idx_min < len(vals) else ""
+                pts = pegar_int(idx_pts)
+                reb = pegar_int(idx_reb)
+                ast = pegar_int(idx_ast)
+                tres = pegar_int(idx_3pt)
+                em_quadra = (
+                    (state == "in")
+                    and status_jogo != "INTERVALO"
+                    and bool(ath.get("active"))
+                    and minutos not in ("", "0", "0:00", "DNP")
+                )
+
+                jogadores[nome] = {
+                    "jogador": nome,
+                    "time": tricode,
+                    "timeCasa": time_casa,
+                    "placarCasa": placar_casa,
+                    "timeFora": time_fora,
+                    "placarFora": placar_fora,
+                    "quarto": quarto,
+                    "relogio": relogio_limpo,
+                    "statusJogo": status_jogo,
+                    "statusDetalhe": status_detalhe,
+                    "minutos": minutos,
+                    "emQuadra": em_quadra,
+                    "encerrado": state == "post",
+                    "stats": {
+                        "Pontos": pts,
+                        "Rebotes": reb,
+                        "Assistências": ast,
+                        "Cestas de 3": tres,
+                        "PR (Pts+Reb)": pts + reb,
+                        "PA (Pts+Ast)": pts + ast,
+                        "RA (Reb+Ast)": reb + ast,
+                        "PRA (Pts+Reb+Ast)": pts + reb + ast,
+                        "pontos": pts,
+                        "rebotes": reb,
+                        "assistencias": ast,
+                    },
+                }
+    except Exception:
+        return {}
+    return jogadores
 
 
 def mapear_status_e_quarto(period, state, status_type):
@@ -108,7 +202,7 @@ def mapear_status_e_quarto(period, state, status_type):
 
 
 def coletar_dados_nba():
-    resp = requests.get(URL_SCOREBOARD, headers=HEADERS, timeout=10)
+    resp = requests.get(URL_SCOREBOARD, headers=HEADERS, timeout=5)
     resp.raise_for_status()
     events = resp.json().get("events", [])
 
@@ -116,12 +210,13 @@ def coletar_dados_nba():
     jogos_saida = []
     jogadores_saida = {}
     times_pre = []
+    eventos_para_boxscore = []
 
     for ev in events:
         event_id = ev.get("id")
         status_obj = ev.get("status", {})
         status_type = status_obj.get("type", {})
-        state = status_type.get("state", "pre")  # pre, in, post
+        state = status_type.get("state", "pre")
         period = int(status_obj.get("period") or 0)
         clock = (status_obj.get("displayClock") or "").strip()
 
@@ -144,6 +239,7 @@ def coletar_dados_nba():
                 sigla = comp.get("team", {}).get("abbreviation", "")
                 if id_time and (id_time, sigla) not in times_pre:
                     times_pre.append((id_time, sigla))
+
         placar_casa = int(home.get("score") or 0)
         placar_fora = int(away.get("score") or 0)
 
@@ -174,84 +270,26 @@ def coletar_dados_nba():
         })
 
         if state in ("in", "post") and event_id:
-            try:
-                bs_resp = requests.get(URL_SUMMARY.format(event_id=event_id), headers=HEADERS, timeout=10)
-                if bs_resp.status_code != 200:
-                    continue
-                boxscore = bs_resp.json().get("boxscore", {})
+            eventos_para_boxscore.append({
+                "event_id": event_id,
+                "state": state,
+                "status_jogo": status_jogo,
+                "status_detalhe": status_detalhe,
+                "quarto": quarto,
+                "relogio_limpo": relogio_limpo,
+                "time_casa": time_casa,
+                "placar_casa": placar_casa,
+                "time_fora": time_fora,
+                "placar_fora": placar_fora,
+            })
 
-                for team_block in boxscore.get("players", []):
-                    tricode = team_block.get("team", {}).get("abbreviation", "")
-                    statistics_list = team_block.get("statistics", [])
-                    if not statistics_list:
-                        continue
-
-                    stats_obj = statistics_list[0]
-                    labels = stats_obj.get("labels", [])
-                    idx_min = labels.index("MIN") if "MIN" in labels else -1
-                    idx_pts = labels.index("PTS") if "PTS" in labels else -1
-                    idx_reb = labels.index("REB") if "REB" in labels else -1
-                    idx_ast = labels.index("AST") if "AST" in labels else -1
-                    idx_3pt = labels.index("3PT") if "3PT" in labels else -1
-
-                    for ath in stats_obj.get("athletes", []):
-                        nome = ath.get("athlete", {}).get("displayName", "").strip()
-                        if not nome:
-                            continue
-                        vals = ath.get("stats", [])
-                        if not vals or ath.get("didNotPlay"):
-                            continue
-
-                        def pegar_int(idx):
-                            if idx < 0 or idx >= len(vals):
-                                return 0
-                            try:
-                                return int(str(vals[idx]).split("-")[0])
-                            except ValueError:
-                                return 0
-
-                        minutos = str(vals[idx_min]).strip() if 0 <= idx_min < len(vals) else ""
-                        pts = pegar_int(idx_pts)
-                        reb = pegar_int(idx_reb)
-                        ast = pegar_int(idx_ast)
-                        tres = pegar_int(idx_3pt)
-                        em_quadra = (
-                            (state == "in")
-                            and status_jogo != "INTERVALO"
-                            and bool(ath.get("active"))
-                            and minutos not in ("", "0", "0:00", "DNP")
-                        )
-
-                        jogadores_saida[nome] = {
-                            "jogador": nome,
-                            "time": tricode,
-                            "timeCasa": time_casa,
-                            "placarCasa": placar_casa,
-                            "timeFora": time_fora,
-                            "placarFora": placar_fora,
-                            "quarto": quarto,
-                            "relogio": relogio_limpo,
-                            "statusJogo": status_jogo,
-                            "statusDetalhe": status_detalhe,
-                            "minutos": minutos,
-                            "emQuadra": em_quadra,
-                            "encerrado": state == "post",
-                            "stats": {
-                                "Pontos": pts,
-                                "Rebotes": reb,
-                                "Assistências": ast,
-                                "Cestas de 3": tres,
-                                "PR (Pts+Reb)": pts + reb,
-                                "PA (Pts+Ast)": pts + ast,
-                                "RA (Reb+Ast)": reb + ast,
-                                "PRA (Pts+Reb+Ast)": pts + reb + ast,
-                                "pontos": pts,
-                                "rebotes": reb,
-                                "assistencias": ast,
-                            },
-                        }
-            except Exception:
-                continue
+    # Busca boxscores e elencos em paralelo
+    with ThreadPoolExecutor(max_workers=8) as pool:
+        futuro_catalogo = pool.submit(coletar_catalogo, times_pre)
+        resultados_bs = list(pool.map(_buscar_boxscore_evento, eventos_para_boxscore)) if eventos_para_boxscore else []
+        for mapa in resultados_bs:
+            jogadores_saida.update(mapa)
+        catalogo = futuro_catalogo.result()
 
     agora_br = datetime.now(fuso_br).strftime("%d/%m/%Y %H:%M:%S")
 
@@ -260,7 +298,7 @@ def coletar_dados_nba():
         "totalJogos": len(jogos_saida),
         "jogos": jogos_saida,
         "jogadores": jogadores_saida,
-        "catalogo": coletar_catalogo(times_pre),
+        "catalogo": catalogo,
     }
 
 
