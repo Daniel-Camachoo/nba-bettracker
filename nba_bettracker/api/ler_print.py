@@ -242,14 +242,20 @@ class handler(BaseHTTPRequestHandler):
                 data = json.loads(resp.read().decode("utf-8"))
         except urllib.error.HTTPError as e:
             status = e.code
-            msg = "Falha na API do Gemini."
-            if status == 429:
-                msg = "Limite de requisições da Gemini API atingido."
+            raw_err = ""
+            try:
+                raw_err = e.read().decode("utf-8", errors="replace")[:500]
+            except Exception:
+                raw_err = ""
+            msg = "Limite de requisições da Gemini API atingido." if status == 429 else "Falha na API do Gemini."
             self._send_json(status, {
                 "ok": False,
                 "provider": "gemini",
                 "fallback_local": True,
                 "error": msg,
+                "upstream_status": status,
+                "upstream_model": GEMINI_MODEL,
+                "upstream_detail": raw_err,
             })
             return
         except Exception as e:
