@@ -1,4 +1,5 @@
 import json
+import math
 import os
 import re
 import urllib.error
@@ -89,7 +90,7 @@ Regras:
 - Ignore linhas de confronto (ex: Boston Celtics x Detroit Pistons) e nomes soltos de times quando forem apenas o cabeçalho do jogo.
 - No campo "jogo", use SEMPRE abreviações de 3 letras separadas por ' x ' (ex: CHA x OKC).
 - Para odd alterada (ex: 1,10 > 1,50), use a odd final (1.50).
-- Para linhas tipo 'mais 1,5' ou 'over 1.5', use a meta numérica visível ou arredondada conforme o bilhete.
+- Para linhas tipo 'mais 9,5' ou 'over 9.5', arredonde para o próximo número inteiro (10).
 - Para Vitória do Time, use meta '1'. Para Duplo-Duplo, use meta '2'.
 - Não invente dados ausentes; use string vazia '' quando não houver certeza.
 """
@@ -139,16 +140,19 @@ def _normalizar_numero_str(valor_raw) -> str:
     else:
         texto = texto.replace(",", ".")
     return texto
-    
+
+
 def _normalizar_meta(meta_raw) -> str:
+    if isinstance(meta_raw, (list, dict)):
+        return ""
     num_str = _normalizar_numero_str(meta_raw)
     if not num_str:
         return ""
     try:
-        valor = float(num_str)
-        return str(math.ceil(valor))
-    except ValueError:
+        return str(math.ceil(float(num_str)))
+    except (ValueError, TypeError):
         return num_str
+
 
 def _normalizar_payload(raw: dict) -> dict:
     selecoes_out = []
@@ -300,12 +304,20 @@ class handler(BaseHTTPRequestHandler):
                 data = json.loads(resp.read().decode("utf-8"))
         except urllib.error.HTTPError as e:
             status = e.code
+            raw_err = ""
+            try:
+                raw_err = e.read().decode("utf-8", errors="replace")[:500]
+            except Exception:
+                raw_err = ""
             msg = "Limite de requisições da Gemini API atingido." if status == 429 else "Falha na API do Gemini."
             self._send_json(status, {
                 "ok": False,
                 "provider": "gemini",
                 "fallback_local": True,
                 "error": msg,
+                "upstream_status": status,
+                "upstream_model": GEMINI_MODEL,
+                "upstream_detail": raw_err,
             })
             return
         except Exception as e:
@@ -317,6 +329,7 @@ class handler(BaseHTTPRequestHandler):
             })
             return
 
+        texto_resposta = ""
         try:
             candidates = data.get("candidates") or []
             parts = ((candidates[0].get("content") or {}).get("parts") or []) if candidates else []
@@ -329,4 +342,5 @@ class handler(BaseHTTPRequestHandler):
                 "provider": "gemini",
                 "fallback_local": True,
                 "error": f"Falha ao interpretar JSON do Gemini: {e}",
+                "raw_text": (texto_resposta or "")[:400],
             })
