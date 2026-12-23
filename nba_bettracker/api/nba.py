@@ -1,6 +1,8 @@
+from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone, timedelta
 from http.server import BaseHTTPRequestHandler
 import json
+import time
 import requests
 
 HEADERS = {
@@ -10,6 +12,64 @@ HEADERS = {
 
 URL_SCOREBOARD = "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/scoreboard"
 URL_SUMMARY = "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/summary?event={event_id}"
+URL_ROSTER = "https://site.api.espn.com/apis/site/v2/sports/basketball/nba/teams/{team_id}/roster"
+
+# Cache simples em memoria (vale enquanto a instancia da funcao estiver "quente").
+# Elencos mudam pouco, entao 6 horas e suficiente.
+_CACHE_ELENCO = {}
+_TTL_ELENCO = 6 * 60 * 60
+
+
+def buscar_elenco(team_id, tricode):
+    """Devolve [{'jogador': nome, 'time': sigla}] do elenco de um time. Nunca levanta erro."""
+    agora = time.time()
+    em_cache = _CACHE_ELENCO.get(team_id)
+    if em_cache and agora - em_cache[0] < _TTL_ELENCO:
+        return em_cache[1]
+
+    try:
+        resp = requests.get(URL_ROSTER.format(team_id=team_id), headers=HEADERS, timeout=6)
+        if resp.status_code != 200:
+            return []
+        atletas = resp.json().get("athletes", []) or []
+    except Exception:
+        return []
+
+    # Em basquete a lista costuma ser plana; se vier agrupada (itens dentro de "items"), tratamos tambem.
+    planos = []
+    for item in atletas:
+        if isinstance(item, dict) and isinstance(item.get("items"), list):
+            planos.extend(item["items"])
+        else:
+            planos.append(item)
+
+    elenco = []
+    for atleta in planos:
+        if not isinstance(atleta, dict):
+            continue
+        nome = (atleta.get("displayName") or atleta.get("fullName") or "").strip()
+        if nome:
+            elenco.append({"jogador": nome, "time": tricode})
+
+    if elenco:
+        _CACHE_ELENCO[team_id] = (agora, elenco)
+    return elenco
+
+
+def coletar_catalogo(times_pre):
+    """times_pre: lista de (team_id, tricode) dos jogos que ainda nao comecaram."""
+    if not times_pre:
+        return []
+    try:
+        with ThreadPoolExecutor(max_workers=6) as pool:
+            listas = list(pool.map(lambda t: buscar_elenco(*t), times_pre))
+    except Exception:
+        return []
+    catalogo = {}
+    for lista in listas:
+        for item in lista:
+            catalogo[item["jogador"]] = item
+    return list(catalogo.values())
 
 
 def mapear_status_e_quarto(period, state, status_type):
@@ -55,6 +115,7 @@ def coletar_dados_nba():
     fuso_br = timezone(timedelta(hours=-3))
     jogos_saida = []
     jogadores_saida = {}
+    times_pre = []
 
     for ev in events:
         event_id = ev.get("id")
@@ -76,6 +137,13 @@ def coletar_dados_nba():
 
         time_casa = home.get("team", {}).get("abbreviation", "")
         time_fora = away.get("team", {}).get("abbreviation", "")
+
+        if state == "pre":
+            for comp in (home, away):
+                id_time = comp.get("team", {}).get("id")
+                sigla = comp.get("team", {}).get("abbreviation", "")
+                if id_time and (id_time, sigla) not in times_pre:
+                    times_pre.append((id_time, sigla))
         placar_casa = int(home.get("score") or 0)
         placar_fora = int(away.get("score") or 0)
 
@@ -192,6 +260,7 @@ def coletar_dados_nba():
         "totalJogos": len(jogos_saida),
         "jogos": jogos_saida,
         "jogadores": jogadores_saida,
+        "catalogo": coletar_catalogo(times_pre),
     }
 
 
