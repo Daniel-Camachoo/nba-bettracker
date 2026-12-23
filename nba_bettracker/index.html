@@ -604,6 +604,16 @@
       mostrarToast(`🗑️ Bilhete #${alvo.numero} excluído.`);
     }
 
+    // Escapa texto antes de colocar dentro de HTML (evita que nomes com < > " ' virem codigo)
+    function esc(valor) {
+      return String(valor ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
     function tituloAutomaticoBilhete(bilhete) {
       const qtd = bilhete.selecoes.length;
       const tipo = qtd === 1 ? 'Simples' : `Múltipla • ${qtd} seleções`;
@@ -646,6 +656,14 @@
       const mapa = new Map();
       CATALOGO_BASE_JOGADORES.forEach(item => {
         mapa.set(normalizarTexto(item.jogador), { ...item });
+      });
+      // Elencos dos times que jogam hoje (inclui jogos que ainda nao comecaram)
+      (Array.isArray(payload.catalogo) ? payload.catalogo : []).forEach(info => {
+        if (!info || !info.jogador) return;
+        mapa.set(normalizarTexto(info.jogador), {
+          jogador: info.jogador,
+          time: info.time || ''
+        });
       });
       Object.values(jogadoresJSON).forEach(info => {
         if (!info.jogador) return;
@@ -946,7 +964,7 @@
 
         const elStatus = document.getElementById('status-sincronizacao-nba');
         if (elStatus && payload.atualizadoEm) {
-          elStatus.innerHTML = `🌐 Sincronizado com <code class="text-sky-300">/api/nba</code> em <strong class="text-white">${payload.atualizadoEm}</strong> (${payload.totalJogos || 0} jogos no dia).`;
+          elStatus.innerHTML = `🌐 Sincronizado com <code class="text-sky-300">/api/nba</code> em <strong class="text-white">${esc(payload.atualizadoEm)}</strong> (${esc(payload.totalJogos || 0)} jogos no dia).`;
         }
 
         if (!silencioso) {
@@ -962,11 +980,11 @@
     function renderizarStatusQuadra(sel) {
       const naoIniciou = !sel.jogoIniciado && sel.quarto === 'PRE' && sel.placarCasa === 0 && sel.placarFora === 0 && sel.atual === 0;
       if (naoIniciou) {
-        return `<span class="text-[11px] text-sky-400 font-medium">🕒 ${sel.horarioJogo ? `Inicia ${sel.horarioJogo}` : 'Aguardando início'}</span>`;
+        return `<span class="text-[11px] text-sky-400 font-medium">🕒 ${sel.horarioJogo ? `Inicia ${esc(sel.horarioJogo)}` : 'Aguardando início'}</span>`;
       }
 
-      const relogioQuarto = (sel.quarto !== 'FIM' && sel.relogio) ? ` ${sel.relogio}` : '';
-      const minAtleta = (!ehMercadoDeTime(sel.mercado) && sel.minutos) ? ` • ${sel.minutos} min` : '';
+      const relogioQuarto = (sel.quarto !== 'FIM' && sel.relogio) ? ` ${esc(sel.relogio)}` : '';
+      const minAtleta = (!ehMercadoDeTime(sel.mercado) && sel.minutos) ? ` • ${esc(sel.minutos)} min` : '';
 
       if (sel.quarto === 'FIM' || sel.statusJogo === 'ENCERRADO') {
         return `<span class="text-[11px] text-slate-400">Encerrado${minAtleta}</span>`;
@@ -1044,7 +1062,7 @@
           }
 
           const opcoesQuarto = QUARTOS.map(q =>
-            `<option value="${q}" ${sel.quarto === q ? 'selected' : ''}>${q}</option>`
+            `<option value="${esc(q)}" ${sel.quarto === q ? 'selected' : ''}>${esc(q)}</option>`
           ).join('');
 
           const detalheComboHTML = sel.detalheCombo ? `
@@ -1066,18 +1084,18 @@
           ` : '';
 
           const labelMercado = sel.mercado === 'Vitória do Time'
-            ? `${sel.mercado}: <strong class="text-slate-200">${bateu ? 'Vencendo' : 'Atrás'}</strong>`
-            : `${sel.mercado}: <strong class="text-slate-200">${sel.atual}</strong> / ${sel.meta}`;
+            ? `${esc(sel.mercado)}: <strong class="text-slate-200">${bateu ? 'Vencendo' : 'Atrás'}</strong>`
+            : `${esc(sel.mercado)}: <strong class="text-slate-200">${esc(sel.atual)}</strong> / ${esc(sel.meta)}`;
 
           return `
             <div class="p-3 rounded-xl border ${bordaItem} bg-slate-950/60 space-y-2.5">
               <div class="flex flex-wrap items-center justify-between gap-2 pb-1.5 border-b border-slate-800/80">
                 <div class="flex items-center gap-1.5 flex-wrap">
                   <span class="text-[11px] font-mono font-bold px-2 py-0.5 rounded bg-slate-800 text-slate-200 border border-slate-700">
-                    ${sel.timeCasa} ${sel.placarCasa} × ${sel.placarFora} ${sel.timeFora}
+                    ${esc(sel.timeCasa)} ${esc(sel.placarCasa)} × ${esc(sel.placarFora)} ${esc(sel.timeFora)}
                   </span>
-                  <button onclick="ajustarPlacarManual('${bilhete.id}', ${idx}, 'casa', 1)" class="px-1.5 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-[10px] font-bold text-slate-300">+${sel.timeCasa}</button>
-                  <button onclick="ajustarPlacarManual('${bilhete.id}', ${idx}, 'fora', 1)" class="px-1.5 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-[10px] font-bold text-slate-300">+${sel.timeFora}</button>
+                  <button onclick="ajustarPlacarManual('${bilhete.id}', ${idx}, 'casa', 1)" class="px-1.5 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-[10px] font-bold text-slate-300">+${esc(sel.timeCasa)}</button>
+                  <button onclick="ajustarPlacarManual('${bilhete.id}', ${idx}, 'fora', 1)" class="px-1.5 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-[10px] font-bold text-slate-300">+${esc(sel.timeFora)}</button>
                   ${alertaBlowout}
                 </div>
                 <div class="flex items-center gap-2">
@@ -1090,7 +1108,7 @@
               </div>
               <div class="flex items-center justify-between gap-2">
                 <div class="min-w-0">
-                  <p class="text-sm font-bold text-white truncate">${sel.jogador}</p>
+                  <p class="text-sm font-bold text-white truncate">${esc(sel.jogador)}</p>
                   <p class="text-xs text-slate-400">${labelMercado}</p>
                   ${detalheDDHTML}
                   ${detalheComboHTML}
@@ -1114,8 +1132,8 @@
               <div class="flex items-start justify-between gap-2 border-b border-slate-800 pb-3">
                 <div>
                   <div class="flex items-center gap-2 flex-wrap">
-                    <span class="text-[11px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-400">${bilhete.casa}</span>
-                    <span class="text-[11px] text-slate-400">${bilhete.data} • ${bilhete.hora}</span>
+                    <span class="text-[11px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-400">${esc(bilhete.casa)}</span>
+                    <span class="text-[11px] text-slate-400">${esc(bilhete.data)} • ${esc(bilhete.hora)}</span>
                   </div>
                   <h3 class="text-sm sm:text-base font-bold text-white mt-1">${tituloAutomaticoBilhete(bilhete)}</h3>
                 </div>
@@ -1227,14 +1245,14 @@
         <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-start">
           <div class="sm:col-span-5 relative">
             <label class="block text-[10px] uppercase tracking-wider text-slate-400 mb-1">Jogador / Time</label>
-            <input type="text" placeholder="Ex: Jayson Tatum ou BOS" value="${jogador}" required autocomplete="off"
+            <input type="text" placeholder="Ex: Jayson Tatum ou BOS" value="${esc(jogador)}" required autocomplete="off"
               oninput="filtrarSugestoesJogador(this)" onfocus="filtrarSugestoesJogador(this)" onblur="esconderSugestoesComDelay(this)"
               class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-xs sm:text-sm text-white focus:border-emerald-500 focus:outline-none inp-jogador" />
             <div class="sugestoes-box hidden absolute left-0 right-0 top-full mt-1 z-40 max-h-48 overflow-y-auto bg-slate-900 border border-slate-700 rounded-xl shadow-2xl divide-y divide-slate-800"></div>
           </div>
           <div class="sm:col-span-3">
             <label class="block text-[10px] uppercase tracking-wider text-slate-400 mb-1">Jogo</label>
-            <input type="text" placeholder="Ex: BOS x DET" value="${jogo}" required
+            <input type="text" placeholder="Ex: BOS x DET" value="${esc(jogo)}" required
               class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-2 text-xs sm:text-sm text-white uppercase focus:border-emerald-500 focus:outline-none inp-jogo" />
           </div>
           <div class="sm:col-span-2">
@@ -1246,7 +1264,7 @@
           <div class="sm:col-span-2 flex items-end gap-1.5">
             <div class="flex-1">
               <label class="block text-[10px] uppercase tracking-wider text-slate-400 mb-1">Meta</label>
-              <input type="number" min="1" placeholder="Ex: 25" value="${meta}" required
+              <input type="number" min="1" placeholder="Ex: 25" value="${esc(meta)}" required
                 class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-2 text-xs sm:text-sm font-semibold text-white focus:border-emerald-500 focus:outline-none inp-meta" />
             </div>
             <button type="button" onclick="this.closest('.selecao-row').remove()" class="mb-1 w-8 h-8 rounded-lg bg-slate-900 hover:bg-rose-500/20 text-slate-500 hover:text-rose-400 border border-slate-800 text-xs font-bold flex items-center justify-center transition">✕</button>
@@ -1271,11 +1289,11 @@
       }
 
       box.innerHTML = filtrados.map(item => `
-        <button type="button" onmousedown="selecionarJogadorSugerido(this, '${item.jogador.replace(/'/g, "\\'")}')"
+        <button type="button" data-jogador="${esc(item.jogador)}" onmousedown="selecionarJogadorSugerido(this, this.dataset.jogador)"
           class="w-full text-left px-3 py-2 hover:bg-emerald-500/15 flex items-center justify-between gap-2 transition">
           <div>
-            <p class="text-xs font-bold text-white">${item.jogador}</p>
-            <p class="text-[11px] text-slate-400">${item.time || 'NBA'}</p>
+            <p class="text-xs font-bold text-white">${esc(item.jogador)}</p>
+            <p class="text-[11px] text-slate-400">${esc(item.time || 'NBA')}</p>
           </div>
           <span class="text-[10px] font-semibold text-emerald-400">Selecionar</span>
         </button>
@@ -2014,7 +2032,7 @@
         }
 
         const resumoJogadores = (b.selecoes || [])
-          .map(s => `${s.jogador} (${s.meta} ${s.mercado} • ${s.timeCasa} ${s.placarCasa}x${s.placarFora} ${s.timeFora})`)
+          .map(s => `${esc(s.jogador)} (${esc(s.meta)} ${esc(s.mercado)} • ${esc(s.timeCasa)} ${esc(s.placarCasa)}x${esc(s.placarFora)} ${esc(s.timeFora)})`)
           .join(' | ');
 
         return `
@@ -2022,7 +2040,7 @@
             <div class="space-y-1">
               <div class="flex items-center gap-2 flex-wrap">
                 ${badge}
-                <span class="text-xs text-slate-400">${b.data} • ${b.casa} • Odd ${odd.toFixed(2)}</span>
+                <span class="text-xs text-slate-400">${esc(b.data)} • ${esc(b.casa)} • Odd ${odd.toFixed(2)}</span>
               </div>
               <p class="text-sm font-bold text-white">${tituloAutomaticoBilhete(b)}</p>
               <p class="text-xs text-slate-400">${resumoJogadores}</p>
@@ -2144,7 +2162,7 @@
         }
 
         const resumo = (b.selecoes || [])
-          .map(s => `${s.jogador} (${s.meta} ${s.mercado})`)
+          .map(s => `${esc(s.jogador)} (${esc(s.meta)} ${esc(s.mercado)})`)
           .join(' • ');
 
         return `
@@ -2152,7 +2170,7 @@
             <div class="min-w-0">
               <div class="flex items-center gap-2 flex-wrap">
                 ${badge}
-                <span class="text-[11px] text-slate-400">${b.data} • ${b.casa} • Odd ${odd.toFixed(2)} • Aposta ${formatarMoeda(valor)}</span>
+                <span class="text-[11px] text-slate-400">${esc(b.data)} • ${esc(b.casa)} • Odd ${odd.toFixed(2)} • Aposta ${formatarMoeda(valor)}</span>
               </div>
               <p class="text-xs sm:text-sm font-bold text-white mt-1">${tituloAutomaticoBilhete(b)}</p>
               <p class="text-[11px] text-slate-400 truncate">${resumo}</p>
@@ -2175,20 +2193,20 @@
       container.innerHTML = jogosDoDiaCache.map(j => {
         const qNorm = normalizarQuartoNBA(j.quarto, j.relogio, j.statusDetalhe);
         const badge = j.status === 2
-          ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-400">${qNorm.statusJogo === 'INTERVALO' ? 'INTERVALO' : `AO VIVO • ${qNorm.quarto}${qNorm.relogio ? ` ${qNorm.relogio}` : ''}`}</span>`
+          ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-400">${qNorm.statusJogo === 'INTERVALO' ? 'INTERVALO' : `AO VIVO • ${esc(qNorm.quarto)}${qNorm.relogio ? ` ${esc(qNorm.relogio)}` : ''}`}</span>`
           : j.status === 3
             ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded bg-slate-700 text-slate-300">ENCERRADO</span>`
-            : `<span class="text-[10px] font-bold px-2 py-0.5 rounded bg-sky-500/15 text-sky-400">AGENDADO${j.horario ? ` • ${j.horario}` : ''}</span>`;
+            : `<span class="text-[10px] font-bold px-2 py-0.5 rounded bg-sky-500/15 text-sky-400">AGENDADO${j.horario ? ` • ${esc(j.horario)}` : ''}</span>`;
         return `
           <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-3">
             <div class="flex items-center justify-between">${badge}</div>
             <div class="flex items-center justify-between text-base font-bold text-white">
-              <span>${j.timeFora}</span>
-              <span class="font-mono text-lg text-emerald-400">${j.placarFora}</span>
+              <span>${esc(j.timeFora)}</span>
+              <span class="font-mono text-lg text-emerald-400">${esc(j.placarFora)}</span>
             </div>
             <div class="flex items-center justify-between text-base font-bold text-white">
-              <span>${j.timeCasa}</span>
-              <span class="font-mono text-lg text-emerald-400">${j.placarCasa}</span>
+              <span>${esc(j.timeCasa)}</span>
+              <span class="font-mono text-lg text-emerald-400">${esc(j.placarCasa)}</span>
             </div>
           </div>
         `;
@@ -2210,8 +2228,8 @@
         return `
           <div class="p-3 rounded-xl bg-slate-950/70 border border-slate-800 space-y-2 edit-sel-row" data-idx="${idx}">
             <div class="flex items-center justify-between">
-              <span class="text-xs font-bold text-white">${sel.jogador}</span>
-              <span class="text-[11px] text-slate-400">${sel.timeCasa} x ${sel.timeFora}</span>
+              <span class="text-xs font-bold text-white">${esc(sel.jogador)}</span>
+              <span class="text-[11px] text-slate-400">${esc(sel.timeCasa)} x ${esc(sel.timeFora)}</span>
             </div>
             <div class="grid grid-cols-3 gap-2">
               <div class="col-span-2">
@@ -2220,7 +2238,7 @@
               </div>
               <div>
                 <label class="block text-[10px] text-slate-400 mb-1">Meta</label>
-                <input type="number" min="1" value="${sel.meta}" required
+                <input type="number" min="1" value="${esc(sel.meta)}" required
                   class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2 py-1.5 text-xs font-semibold text-white focus:border-emerald-500 focus:outline-none edit-sel-meta" />
               </div>
             </div>
