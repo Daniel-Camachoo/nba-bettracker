@@ -5,7 +5,7 @@ import urllib.error
 import urllib.request
 from http.server import BaseHTTPRequestHandler
 
-GEMINI_MODEL = os.environ.get("GEMINI_VISION_MODEL", "gemini-2.5-flash")
+GEMINI_MODEL = os.environ.get("GEMINI_VISION_MODEL", "gemini-3.5-flash-lite")
 
 MERCADOS_VALIDOS = {
     "pontos": "Pontos",
