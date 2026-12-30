@@ -2190,7 +2190,7 @@
       }).join('');
     }
 
-    function abrirModalEdicao(id) {
+function abrirModalEdicao(id) {
       const b = bilhetes.find(item => item.id === id);
       if (!b) return;
       document.getElementById('edit-bilhete-id').value = b.id;
@@ -2203,11 +2203,26 @@
           `<option value="${m.val}" ${sel.mercado === m.val ? 'selected' : ''}>${m.label}</option>`
         ).join('');
         return `
-          <div class="p-3 rounded-xl bg-slate-950/70 border border-slate-800 space-y-2 edit-sel-row" data-idx="${idx}">
-            <div class="flex items-center justify-between">
-              <span class="text-xs font-bold text-white">${esc(sel.jogador)}</span>
-              <span class="text-[11px] text-slate-400">${esc(sel.timeCasa)} x ${esc(sel.timeFora)}</span>
+          <div class="p-3 rounded-xl bg-slate-950/70 border border-slate-800 space-y-2.5 edit-sel-row" data-idx="${idx}">
+            <div>
+              <label class="block text-[10px] text-slate-400 mb-1">Jogador / Time</label>
+              <input type="text" value="${esc(sel.jogador)}" required
+                class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs font-bold text-white focus:border-emerald-500 focus:outline-none edit-sel-jogador" />
             </div>
+
+            <div class="grid grid-cols-2 gap-2">
+              <div>
+                <label class="block text-[10px] text-slate-400 mb-1">Time Casa</label>
+                <input type="text" value="${esc(sel.timeCasa)}" required
+                  class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-white uppercase focus:border-emerald-500 focus:outline-none edit-sel-casa" />
+              </div>
+              <div>
+                <label class="block text-[10px] text-slate-400 mb-1">Time Fora</label>
+                <input type="text" value="${esc(sel.timeFora)}" required
+                  class="w-full bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-white uppercase focus:border-emerald-500 focus:outline-none edit-sel-fora" />
+              </div>
+            </div>
+
             <div class="grid grid-cols-3 gap-2">
               <div class="col-span-2">
                 <label class="block text-[10px] text-slate-400 mb-1">Mercado</label>
@@ -2230,6 +2245,7 @@
       document.getElementById('modal-editar-bilhete').classList.add('hidden');
     }
 
+
     function salvarEdicaoBilhete(event) {
       event.preventDefault();
       const b = bilhetes.find(item => item.id === document.getElementById('edit-bilhete-id').value);
@@ -2240,8 +2256,19 @@
       document.querySelectorAll('#edit-container-selecoes .edit-sel-row').forEach(row => {
         const sel = b.selecoes[parseInt(row.dataset.idx, 10)];
         if (!sel) return;
+
+        const novoJogador = row.querySelector('.edit-sel-jogador').value.trim();
+        const novaCasa = row.querySelector('.edit-sel-casa').value.trim().toUpperCase();
+        const novoFora = row.querySelector('.edit-sel-fora').value.trim().toUpperCase();
+
+        sel.jogador = novoJogador || sel.jogador;
+        sel.timeCasa = novaCasa || sel.timeCasa;
+        sel.timeFora = novoFora || sel.timeFora;
+        sel.timeAlvo = detectarTricodeTime(sel.jogador);
+
         sel.mercado = row.querySelector('.edit-sel-mercado').value;
         sel.meta = sel.mercado === 'Vitória do Time' ? 1 : parseInt(row.querySelector('.edit-sel-meta').value, 10);
+
         if (ehMercadoDeTime(sel.mercado)) {
           const calc = calcularMercadoDeTime(sel);
           if (calc) sel.atual = calc.atual;
@@ -2255,7 +2282,7 @@
       fecharModalEdicao();
       mostrarToast(`✅ Bilhete #${b.numero} atualizado!`);
     }
-
+    
     function formatarMoeda(valor) {
       return (Number(valor) || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
     }
